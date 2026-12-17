@@ -1,3 +1,6 @@
+export { ShapeBitmapMatcher } from './lib/shapeBitmapMatcher';
+export { parseDataset, parseIndex, parseMetadata, parseManifest } from './lib/validateDataset';
+
 export type {
   IconIndex,
   IconMatcher,
