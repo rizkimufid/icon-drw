@@ -34,7 +34,7 @@ If there is a conflict:
 - MVP platform: **desktop-first + basic touch support**
 - MVP dataset target: all valid Lucide icons; benchmark capacity at 5k and stress-test at 10k
 - English UI; text filters candidates before shape ranking; undo last 30 actions including clear
-- Node.js 24 LTS, Cloudflare Pages, MIT for application code; see AR-002–009 for release gates
+- Node.js 24 LTS, GitHub Pages, MIT for application code; see AR-002–011 for release gates
 - MVP excludes: backend/auth/upload, ML embedding runtime, dark mode, shareable URL (unless added as approved requirement)
 
 ## Working Rules for Agents

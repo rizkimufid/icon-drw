@@ -15,7 +15,7 @@ Web app galeri ikon open-source dengan fitur **draw-to-search** (gambar bentuk i
 ## Ringkasan MVP
 - Gambar ikon di canvas, sistem menyarankan ikon paling mirip.
 - Matching berjalan **lokal di browser** (tanpa upload gambar user).
-- Stack (Node.js 24 LTS, Cloudflare Pages): **SvelteKit + Svelte 5 + TypeScript + pnpm (static)**.
+- Stack (Node.js 24 LTS, GitHub Pages): **SvelteKit + Svelte 5 + TypeScript + pnpm (static)**.
 - Koleksi awal: Lucide (ISC, serta MIT untuk turunan Feather yang tercantum). Gunakan seluruh ikon valid; uji kapasitas 5.000 dan beban 10.000 secara terpisah. Lihat [sumber dan lisensi](docs/dataset-and-licensing.md).
 
 - UI berbahasa Inggris. Cari dengan teks, sketsa, atau keduanya; undo hingga 30 aksi termasuk clear.
@@ -40,9 +40,9 @@ pnpm build
 pnpm preview
 ```
 
-`build/` adalah output statis untuk Cloudflare Pages. `pnpm check` memeriksa aplikasi serta konfigurasi/skrip build. CI melakukan pemeriksaan yang sama, tanpa deployment otomatis.
+`build/` adalah output statis untuk GitHub Pages. Workflow `.github/workflows/deploy-pages.yml` mem-build dengan base path project site, lalu menerbitkan artefak lewat GitHub Actions. `pnpm check` memeriksa aplikasi serta konfigurasi/skrip build.
 
-`tooling:verify` menguji SVGO → resvg, determinisme sederhana, Zod dan hash notice Lucide; **bukan** validasi seluruh dataset. Pin sumber tersedia di `scripts/icon-sources.json`. Saat `pnpm build` berjalan, `prebuild` menyiapkan dataset Lucide yang belum ada dan memverifikasi metadata, indeks, lisensi, serta SVG sebelum membuat situs statis.
+`tooling:verify` menguji SVGO → resvg, determinisme sederhana, Zod dan hash notice Lucide; **bukan** validasi seluruh dataset. Pin sumber tersedia di `scripts/icon-sources.json`. `pnpm dev` dan `pnpm build` menyiapkan dataset Lucide yang belum ada lalu memverifikasi metadata, indeks, lisensi, serta SVG.
 
 Tailwind **4** memakai plugin Vite dan token CSS di `src/app.css`; SvelteKit **2**, Vite **7**, Vitest **4**, dan TypeScript **5.9** dipilih untuk kompatibilitas konfigurasi. Upgrade major harus diuji, bukan dilakukan otomatis.
 

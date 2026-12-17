@@ -12,6 +12,7 @@ Dokumen ini dipakai untuk mencatat **requirement tambahan** setelah PRD awal, se
 - `Accepted` — disetujui, siap dimasukkan ke plan.
 - `Deferred` — disetujui tapi ditunda (pasca-MVP/fase berikutnya).
 - `Rejected` — tidak akan dikerjakan.
+- `Superseded` — digantikan requirement Accepted yang lebih baru; riwayat tetap dipertahankan.
 
 ## Template
 
@@ -19,7 +20,7 @@ Dokumen ini dipakai untuk mencatat **requirement tambahan** setelah PRD awal, se
 ### AR-XXX — <judul singkat>
 - Tanggal: YYYY-MM-DD
 - Pemohon: <nama/role>
-- Status: Proposed | Accepted | Deferred | Rejected
+- Status: Proposed | Accepted | Deferred | Rejected | Superseded
 - Prioritas: P0 | P1 | P2
 - Fase target: M1 | M2 | M3 | M4 | Post-MVP
 
@@ -95,7 +96,7 @@ User/Owner menyetujui seluruh delapan rekomendasi melalui chat pada 2026-12-17. 
 | AR-006 | Accepted | P2 / M1 | Node.js 24 LTS untuk development dan build. | Uji kompatibilitas SvelteKit, rasterizer dan CI saat setup. |
 | AR-007 | Accepted | P1 / M3 | UI berbahasa Inggris untuk pengguna global. | Uji label, status, galat dan teks aksesibilitas. Dokumentasi internal tetap bahasa Indonesia. |
 | AR-008 | Accepted | P1 / M1 | MIT untuk kode aplikasi. | Sertakan [LICENSE](../LICENSE); lisensi ikon tetap berlaku terpisah. |
-| AR-009 | Accepted | P1 / M4 | Hosting statis Cloudflare Pages. | Verifikasi preview, HTTPS, cache dan rollback sebelum rilis. |
+| AR-009 | Superseded | P1 / M4 | Hosting statis Cloudflare Pages. | Digantikan pilihan GitHub Pages pada AR-011. |
 
 ### AR-010 — Audit tampilan, dukungan dark mode, dan optimasi UX mobile & tablet
 - Tanggal: 2026-12-17
@@ -129,3 +130,36 @@ Melakukan audit menyeluruh, perapian visual, dan perancangan ulang antarmuka aga
 - Disetujui oleh: User/Owner (chat)
 - Tanggal keputusan: 2026-12-17
 - Tindak lanjut: Dokumentasikan audit di `ux-ui-specification.md`, perbarui `decisions.md`, lalu implementasikan dan verifikasi.
+
+### AR-011 — Gunakan GitHub Pages sebagai satu-satunya hosting web
+- Tanggal: 2026-12-17
+- Pemohon: User/Owner
+- Status: Accepted
+- Prioritas: P1
+- Fase target: M4
+
+**Deskripsi**
+Gunakan GitHub Pages saja untuk hosting situs statis dan deployment otomatis dari repository ini. Requirement ini menggantikan pilihan hosting Cloudflare Pages pada AR-009. Deployment Vercel juga tidak digunakan.
+
+**Alasan / Nilai**
+- Pemilik memilih GitHub Pages sebagai tujuan hosting.
+- Sumber kode dan proses rilis berada di GitHub, sehingga Actions dapat membangun dan menerbitkan artefak statis secara langsung.
+
+**Dampak**
+- Scope/UX: URL project site memakai base path repository; seluruh navigasi dan aset harus bekerja di bawah base path tersebut.
+- Data/schema: Tidak ada perubahan.
+- Matching/algoritma: Tidak ada perubahan; matching tetap lokal di browser.
+- Performa: Tidak ada perubahan algoritma; Pages menyajikan hasil build statis.
+- Lisensi/legal: Tidak ada perubahan.
+- Testing/QA: Build harus menggunakan base path GitHub Pages, diverifikasi pada artefak statis dan URL preview setelah Pages diaktifkan.
+
+**Catatan Implementasi**
+- Gunakan GitHub Actions dengan `actions/configure-pages`, `actions/upload-pages-artifact`, dan `actions/deploy-pages`.
+- Atur `kit.paths.base` dari `BASE_PATH` saat build; pertahankan string kosong untuk development lokal.
+- Repository `rizkimufid/icon-drw` memakai base path `/icon-drw` pada project site.
+- Hapus konfigurasi deploy Cloudflare Pages dan Vercel agar tidak tersisa target hosting alternatif.
+
+**Keputusan**
+- Disetujui oleh: User/Owner (chat)
+- Tanggal keputusan: 2026-12-17
+- Tindak lanjut: Perbarui keputusan D-012, workflow deploy, konfigurasi base path dan panduan deployment.

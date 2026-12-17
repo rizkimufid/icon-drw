@@ -77,7 +77,7 @@ Dokumen ini adalah acuan teknis utama untuk implementasi. Jika agent/developer m
 - Husky + lint-staged (disarankan)
 
 ### 2.6 Deploy / CI
-- Static hosting: Cloudflare Pages
+- Static hosting: GitHub Pages (AR-011)
 - CI (disarankan): GitHub Actions
 - Pipeline CI minimum: `pnpm lint` + `pnpm check` + `pnpm test` + `pnpm build`
 

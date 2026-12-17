@@ -1,38 +1,24 @@
-# Deployment statis MVP
+# Deployment GitHub Pages
 
-Status: pipeline impor, indeks, header cache Cloudflare (`static/_headers`), build statis, dan `pnpm build:verify` tersedia beserta CI quality. Target hosting: Cloudflare Pages (AR-009); unggah artefak `build/` dan smoke test browser di preview Cloudflare Pages menjadi langkah rilis eksternal.
+Status: target hosting GitHub Pages sesuai [AR-011](./additional-requirements.md). Build statis dipublikasikan lewat GitHub Actions; tidak ada server atau secret deploy pihak ketiga.
 
-## Setup dan CI
+## Setup dan build
 
-Saat setup, kunci versi lengkap Node.js **24 LTS** (termasuk patch) dan pnpm yang kompatibel di konfigurasi proyek dan CI. Catat pnpm di `packageManager`, commit `pnpm-lock.yaml` dan periksa versi lokal serta CI. [AR-006](./additional-requirements.md) mewajibkan pemeriksaan kompatibilitas SvelteKit, rasterizer dan CI.
+Gunakan Node.js **24.24.0** dan pnpm **10.34.10** sesuai `.node-version` dan `packageManager`. Hasil generate `src/lib/data/` dan `static/icons/` diabaikan Git. Workflow menghasilkannya sebelum pemeriksaan tipe; `pnpm dev` dan `pnpm build` juga menjalankan `prepare-build.ts` untuk checkout bersih dan memverifikasi dataset.
 
-Mulai setiap build dari checkout bersih. Lacak generator, pin [sumber ikon dan lisensi](./dataset-and-licensing.md), bukan hasil generate. Abaikan `src/lib/data/` dan `static/icons/` di Git. Cache dependensi boleh digunakan, tetapi jangan mengandalkan artefak dari build sebelumnya.
+Workflow [`.github/workflows/deploy-pages.yml`](../.github/workflows/deploy-pages.yml) berjalan saat push ke `main` atau pemicu manual. Ia menjalankan quality gates, mem-build situs dengan `BASE_PATH` dari `actions/configure-pages`, lalu mengunggah direktori `build/` sebagai Pages artifact.
 
-Jalankan berurutan dan hentikan pada kegagalan pertama:
+Repository project site `rizkimufid/icon-drw` diterbitkan di `https://rizkimufid.github.io/icon-drw/`. `kit.paths.base` menggunakan `/icon-drw` saat build Actions dan kosong di development lokal. `trailingSlash = 'always'` menghasilkan `licenses/index.html` dan `prototype/index.html`, yang dapat dilayani GitHub Pages tanpa rewrite server.
 
-```sh
-pnpm install --frozen-lockfile
-pnpm icons:import
-pnpm icons:index
-pnpm lint
-pnpm check
-pnpm test
-pnpm build
-```
+## Aktifkan GitHub Pages
 
-- `pnpm build` menjalankan `prebuild`: jika artefak ikon belum ada (misalnya pada build host dengan checkout bersih), ia mengimpor sumber sesuai SHA dan membangun indeks; setelah itu ia selalu menjalankan `icons:verify`. CI yang menyiapkan data sebelum `check` hanya perlu mengimpor dan membangun indeks terlebih dulu. Hasilkan `icons.meta.json`, `icons.index.v3.json` dan `manifest.json` di `src/lib/data/`. Muat JSON sesuai kebutuhan lewat `import()` dinamis Vite; jangan `fetch` jalur `src/`. Pastikan indeks tidak masuk bundel awal.
-- SVG di `static/icons/<set>/` disalin ke `icons/<set>/` dalam keluaran. Gunakan base path situs untuk URL publik. Prerender semua rute dengan `@sveltejs/adapter-static`.
-- Simpan keluaran statis (default `build/`) sebagai satu artefak dengan identitas commit aplikasi, SHA dataset dan versi indeks. Unggah hanya direktori keluaran ke Cloudflare Pages melalui Direct Upload dari CI ([`.github/workflows/deploy-cloudflare.yml`](../.github/workflows/deploy-cloudflare.yml)), tanpa server Node. Gunakan HTTPS dan simpan kredensial deploy hanya di secret CI (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, serta opsional repository variable `CLOUDFLARE_PAGES_PROJECT` dengan default `icon-draw-search`). Jalankan workflow dengan input `preview` terlebih dahulu sebelum mempromosikan `production`.
-- Untuk deployment Vercel yang memakai build statis, [`vercel.json`](../vercel.json) mengarahkan Output Directory ke `build/`, keluaran `adapter-static`.
+Di repository GitHub, buka **Settings → Pages → Build and deployment**, lalu pilih **GitHub Actions** sebagai source. Setelah workflow berhasil, tautan situs ditampilkan pada environment `github-pages` di hasil workflow.
 
-## Cache dan rilis
-
-Gunakan `Cache-Control: public, max-age=31536000, immutable` hanya untuk aset bernama hash konten, termasuk chunk data Vite. Untuk HTML dan SVG ber-URL tetap gunakan `Cache-Control: no-cache` agar selalu divalidasi ulang. Nomor versi algoritma bukan hash konten.
-
-Uji artefak di pratinjau, lalu promosikan artefak yang sama secara atomik. Pertahankan rilis terakhir yang lulus dan chunk lama untuk tab yang masih terbuka. Ulangi smoke test di produksi.
+Workflow memakai `actions/configure-pages`, `actions/upload-pages-artifact`, dan `actions/deploy-pages`. Job build memiliki izin `contents: read` dan `pages: read`; izin deploy (`pages: write`, `id-token: write`) hanya diberikan ke job deploy. Build quality biasa menggunakan base path kosong, sedangkan workflow Pages memakai base path project site.
 
 ## Smoke test dan rollback
 
-- Di Chrome, Edge, Firefox dan Safari desktop terbaru, buka dan muat ulang situs. Cek base path, chunk data, SVG, header cache dan tidak adanya 404 dengan cache kosong lalu hangat.
-- Gambar dengan mouse dan uji sentuhan dasar. Periksa minimal 12 hasil tanpa filter, undo setelah clear, teks saja, kombinasi teks dan sketsa, filter set, detail, atribusi, salin dan unduh beserta notice. Jalankan [pemeriksaan privasi](./security-and-privacy.md).
-- Jika gagal di pratinjau, batalkan promosi. Jika gagal di produksi, pulihkan seluruh artefak terakhir yang lulus, bukan indeks saja. Invalidasi cache HTML dan aset ber-URL tetap di CDN bila ada. Ulangi smoke test dan catat versi terdampak serta penyebabnya.
+- Pada URL Pages, muat ulang `/`, `/licenses/`, dan `/prototype/`. Pastikan file JS/CSS, worker, SVG, ikon favicon dan tautan internal dimuat di bawah `/icon-drw/` tanpa 404.
+- Uji tema, pencarian, gambar, filter, modal, salin/unduh SVG beserta notice, dan pastikan seluruh matching tetap berjalan di browser tanpa upload sketsa.
+- Jalankan smoke test Chrome, Edge, Firefox dan Safari desktop serta perangkat sentuh sebelum rilis publik.
+- Jika workflow gagal, perbaiki build dan jalankan ulang. Untuk rollback, revert commit deploy yang bermasalah agar Pages menerbitkan lagi artefak dari commit sebelumnya yang lulus.

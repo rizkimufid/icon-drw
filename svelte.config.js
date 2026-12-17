@@ -4,5 +4,8 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 export default {
   preprocess: vitePreprocess(),
   compilerOptions: { runes: true },
-  kit: { adapter: adapter({ strict: true }) },
+  kit: {
+    adapter: adapter({ strict: true }),
+    paths: { base: process.env.BASE_PATH ?? '' },
+  },
 };

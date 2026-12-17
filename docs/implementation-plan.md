@@ -1,7 +1,7 @@
 # Rencana Implementasi (MVP)
 
 > Dasar: [`../icon-draw-search-prd.md`](../icon-draw-search-prd.md)  
-> Status: M4 implementasi lokal siap pratinjau. Audit UX AR-010 sedang dituntaskan; gerbang rilis yang belum lulus adalah evaluasi manusia AR-004 (300 sketsa berizin), QA lintas browser desktop/sentuh nyata, dan Direct Upload Cloudflare Pages.
+> Status: M4 implementasi lokal siap pratinjau. Gerbang rilis yang belum lulus adalah evaluasi manusia AR-004 (300 sketsa berizin), QA lintas browser desktop/sentuh nyata, aktivasi GitHub Pages, dan verifikasi URL project site.
 
 ### Tindak lanjut AR-010 (Accepted, M4)
 - Fondasi Light / Dark / System, persistensi lokal, pencegahan FOUC, redraw kanvas saat tema berubah, layout mobile dengan kanvas collapsible, modal bottom-sheet, panel sticky, dan inversi ikon SVG telah diimplementasikan.
@@ -19,7 +19,7 @@
 - Validasi keamanan SVG ketat (`scripts/lib/svg/validateSvg.ts`) tanpa DTD/entitas eksternal, menolak `<script>`, `<foreignObject>`, `on*`, `style`, `href`/`xlink:href`, dan `url()`.
 - Prototipe M2 di `/prototype` terhubung dengan `CanvasBoard`, Web Worker (`matching.worker.ts`), `ShapeBitmapMatcher`, dan filter teks `searchIcons`.
 - Benchmark M2 (`pnpm icons:benchmark`): **Hit@12 = 6/10** pada 10 sketsa konsep acuan (keterbatasan: sketsa stroke sintetis tipis 3 px vs tebal garis Lucide; `search`, `settings`, `menu` meleset dan `heart` di peringkat 13), latensi warm `n=100` dengan debounce 150 ms: **p50 = 152,75 ms**, **p95 = 152,90 ms** (match-only `p50 = 2,63 ms`, `p95 = 2,77 ms`), serta uji skalabilitas sintetis `5.000` (`p50 = 5,85 ms`) dan `10.000` (`p50 = 11,85 ms`).
-- Validasi browser nyata, evaluasi 300 sketsa AR-004, dan deployment Cloudflare Pages tetap menjadi target M4.
+- Validasi browser nyata, evaluasi 300 sketsa AR-004, dan deployment GitHub Pages tetap menjadi target M4.
 
 ### Bukti M3
 - Halaman utama MVP ([`/`](../src/routes/+page.svelte)): layout 2 panel responsif (kanvas kiri, pencarian/filter/galeri kanan) dengan seluruh UI berbahasa Inggris (`AR-007`).
@@ -36,14 +36,14 @@
   - `chamfer` (`n=60`): `Hit@1 = 46.7%`, `Hit@5 = 71.7%`, `Hit@12 = 83.3%`, `Hit@20 = 88.3%`, `match p50 = 312.67 ms` (terlalu lambat untuk target P1).
   - `hog` (sel 6×6, 9 bin, blok 2×2 L2): `Hit@1 = 66.3%`, `Hit@5 = 86.3%`, `Hit@12 = 92.7%`, `Hit@20 = 94.3%`, `match p50 = 2.03 ms`.
   - **Peningkatan `shape-v3` (`shape-multifeature-v3`, `icons.index.v3.json`)**: pemeringkatan 2 tahap yang menggabungkan bitmap terhalus Gaussian (`σ = 1,15`), soft-binned HOG 324 dimensi, relaksasi rasio aspek terkendali, toleransi rotasi ringan (`±10°`), dan jarak kurva Chamfer simetris pada 120 kandidat teratas (EDT `O(W×H)`, init `557,6 ms`), serta `CanvasBoard` mempertahankan hasil sketsa antar-goresan hingga clear/undo kosong. Hasil: benchmark 10 konsep (`pnpm icons:benchmark`) **Hit@12 = 10/10** (`match p50 = 6,94 ms`, `p95 = 12,40 ms`, `e2e p50 = 157,10 ms`, `p95 = 162,52 ms`); uji 15 kasus sulit (huruf `A` 1 px / sangat sempit / miring 12° / melengkung, rumah tanpa pintu / miring 10°, hati miring 12°, keranjang sampah tanpa garis dalam, gear 4 gigi, dll.) naik menjadi **13/15** di 12 teratas.
-- **Optimasi & verifikasi build (`pnpm build:verify`)**: 16 preload JS awal `<= 101.6 kB` per chunk (`icons.meta.json` 862.71 kB / 102.25 kB gzip dimuat dinamis setelah mount; `icons.index.v3.json` 9,749.21 kB dimuat hanya di Web Worker), `static/_headers` tersalin ke `build/_headers` dengan aturan `immutable` untuk `/_app/immutable/*` dan `no-cache` untuk HTML serta `/icons/*`, serta uji smoke `vite preview` untuk `/`, `/licenses`, `/prototype`, dan SVG bernotice lulus.
+- **Optimasi & verifikasi build (`pnpm build:verify`)**: 16 preload JS awal `<= 101.6 kB` per chunk (`icons.meta.json` 862.71 kB / 102.25 kB gzip dimuat dinamis setelah mount; `icons.index.v3.json` 9,749.21 kB dimuat hanya di Web Worker), serta uji smoke `vite preview` untuk `/`, `/licenses`, `/prototype`, dan SVG bernotice lulus. AR-011 menambahkan base path `/icon-drw` dan `trailingSlash = 'always'` untuk project site GitHub Pages.
 - **CI GitHub Actions & QA browser lokal (`17 Des 2026`)**:
   - Workflow [`.github/workflows/quality.yml`](../.github/workflows/quality.yml) lulus pada commit `775b207` (`Quality` run `49996144780`).
   - QA interaktif pada `vite preview` (`http://127.0.0.1:4173`): lulus untuk render awal (40 dari 2.199 ikon), gambar multi-goresan `+` -> `plus` via Web Worker, `Clear` lalu `Undo` memulihkan hasil sketsa, pencarian teks `house` + filter set `lucide` + mode kombinasi sketsa, modal detail + `Escape`, rute `/licenses` (termasuk reload langsung), zero 404/console error, dan seluruh permintaan jaringan hanya GET aset lokal (catatan keterbatasan sandbox: inspeksi API `localStorage`/`sessionStorage` via eval tidak tersedia, namun reload halaman memulihkan keadaan kosong tanpa riwayat tersimpan).
-  - Workflow Direct Upload Cloudflare Pages ditambahkan di [`.github/workflows/deploy-cloudflare.yml`](../.github/workflows/deploy-cloudflare.yml) (mode manual `preview` / `production`, memakai secret CI `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID`).
+  - Workflow GitHub Pages ditambahkan di [`.github/workflows/deploy-pages.yml`](../.github/workflows/deploy-pages.yml), dengan quality gates, base path dari `actions/configure-pages`, dan deploy artifact `build/`.
 - **Batasan diketahui (Known Limitations)**:
   - `shape-v3` masih sensitif terhadap rotasi besar (`> 20°`), pencerminan horizontal penuh (mis. kaca pembesar menghadap ke kiri), atau sketsa dengan komponen lingkaran sangat kecil dan ekor sangat panjang.
-  - Evaluasi AR-004 dengan **300 sketsa manusia berizin** (180 tuning / 120 uji terkunci), QA lintas browser lain (Edge, Safari, perangkat sentuh nyata), serta eksekusi workflow deploy Cloudflare Pages dengan secret akun pemilik proyek masih perlu dijalankan.
+  - Evaluasi AR-004 dengan **300 sketsa manusia berizin** (180 tuning / 120 uji terkunci), QA lintas browser lain (Edge, Safari, perangkat sentuh nyata), aktivasi GitHub Pages via Settings → Pages, dan eksekusi workflow deploy-pages masih perlu dijalankan.
 
 ## 1. Tujuan Dokumen
 Menetapkan **target** dan **strategi implementasi** MVP agar pengembangan bisa dimulai dengan scope yang jelas, terukur, dan mudah disesuaikan ketika ada requirement tambahan.
@@ -162,7 +162,7 @@ MVP dianggap selesai bila:
 - [ ] Build statis berhasil dan dapat di-deploy.
 - [ ] Known limitations didokumentasikan.
 - [ ] `pnpm lint`, `pnpm check`, `pnpm test`, `pnpm build` lulus dari checkout bersih; pipeline ikon dan [smoke test deploy](deployment.md) lulus.
-- [ ] Seluruh Lucide valid tercakup, bukti uji kapasitas dan stres tercatat, lisensi serta keamanan diverifikasi pada preview Cloudflare Pages.
+- [ ] Seluruh Lucide valid tercakup, bukti uji kapasitas dan stres tercatat, lisensi serta keamanan diverifikasi pada GitHub Pages.
 
 ## 7. Keputusan per milestone
 

@@ -15,7 +15,7 @@ Status 2026-12-17. Ringkasan [aturan proyek](../AGENTS.md), [PRD](../icon-draw-s
 | D-009 | Locked | AR-003: teks menyaring kandidat sebelum ranking sketsa. Kedua input dapat digunakan sendiri. | AUD-006 |
 | D-010 | Locked | AR-004: prototipe 10 sketsa, lalu [evaluasi 300 sketsa](testing-and-benchmark.md) dan ambang latensi wajib sebelum rilis. | AUD-003, AUD-004, AUD-011, AUD-016 |
 | D-011 | Locked | Sketch lokal, tanpa telemetri. Validasi SVG, abaikan hasil lama, sediakan fallback. | AUD-012, AUD-013, AUD-019, AUD-024 |
-| D-012 | Locked | MIT untuk kode aplikasi (AR-008), hosting statis Cloudflare Pages (AR-009). | AUD-017, AUD-018 |
+| D-012 | Locked | MIT untuk kode aplikasi (AR-008), hosting statis GitHub Pages (AR-011; supersedes AR-009). | AUD-017, AUD-018 |
 | D-013 | Locked | AR-007: UI berbahasa Inggris, dokumentasi internal berbahasa Indonesia. | AUD-007, AUD-022 |
 
 ID audit mengacu pada review 24 temuan. Pemetaan ini bukan penanda lulus; simpan bukti pengujian dan keputusan bersama review milestone terkait.

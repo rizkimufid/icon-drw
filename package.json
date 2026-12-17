@@ -9,6 +9,7 @@
   },
   "packageManager": "pnpm@10.34.10",
   "scripts": {
+    "predev": "node --import tsx scripts/prepare-build.ts",
     "dev": "vite dev",
     "prebuild": "node --import tsx scripts/prepare-build.ts",
     "build": "vite build",

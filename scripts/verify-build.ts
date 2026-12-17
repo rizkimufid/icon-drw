@@ -11,24 +11,24 @@ async function main(): Promise<void> {
   const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const buildDir = resolve(repoRoot, 'build');
 
-  const [indexHtml, licensesHtml, prototypeHtml, headers] = await Promise.all([
+  const [indexHtml, licensesHtml, prototypeHtml] = await Promise.all([
     readFile(resolve(buildDir, 'index.html'), 'utf8'),
-    readFile(resolve(buildDir, 'licenses.html'), 'utf8'),
-    readFile(resolve(buildDir, 'prototype.html'), 'utf8'),
-    readFile(resolve(buildDir, '_headers'), 'utf8'),
+    readFile(resolve(buildDir, 'licenses/index.html'), 'utf8'),
+    readFile(resolve(buildDir, 'prototype/index.html'), 'utf8'),
   ]);
 
   assert.ok(indexHtml.includes('id="licenses"'), 'build/index.html must include #licenses anchor');
-  assert.ok(licensesHtml.includes('Licenses'), 'build/licenses.html must render Licenses heading');
-  assert.ok(prototypeHtml.includes('Sketch an icon'), 'build/prototype.html must render prototype');
+  assert.ok(licensesHtml.includes('Licenses'), 'build/licenses/index.html must render Licenses heading');
+  assert.ok(prototypeHtml.includes('Sketch an icon'), 'build/prototype/index.html must render prototype');
   assert.ok(!indexHtml.includes(SHAPE_ALGORITHM), 'Initial HTML must not embed the shape index');
 
-  assert.ok(
-    headers.includes('/_app/immutable/*'),
-    'Missing immutable cache rule in build/_headers',
-  );
-  assert.ok(headers.includes('/icons/*'), 'Missing /icons/* cache rule in build/_headers');
-  assert.ok(headers.includes('Cache-Control: public, no-cache'), 'Missing no-cache rule');
+  const basePath = process.env.BASE_PATH ?? '';
+  if (basePath) {
+    assert.ok(
+      indexHtml.includes(`${basePath}/licenses/`),
+      `Root page must link to ${basePath}/licenses/ for the GitHub Pages project site`,
+    );
+  }
 
   const preloadMatches = [...indexHtml.matchAll(/href="([^"]+\.js)"/g)];
   assert.ok(preloadMatches.length > 0, 'Expected modulepreload JS chunks in build/index.html');
@@ -36,7 +36,11 @@ async function main(): Promise<void> {
   for (const match of preloadMatches) {
     const href = match[1];
     if (!href) continue;
-    const relativePath = href.replace(/^\.\//, '');
+    const assetUrl = new URL(href, `https://pages.invalid${basePath}/`);
+    const pathname = decodeURIComponent(assetUrl.pathname);
+    const basePrefix = basePath ? `${basePath}/` : '/';
+    assert.ok(pathname.startsWith(basePrefix), `Preload URL is outside the base path: ${href}`);
+    const relativePath = pathname.slice(basePrefix.length);
     const info = await stat(resolve(buildDir, relativePath));
     assert.ok(
       info.size <= MAX_PRELOAD_CHUNK_BYTES,
@@ -55,7 +59,7 @@ async function main(): Promise<void> {
   );
 
   console.info(
-    `Verified static build artifacts (${preloadMatches.length} initial JS preloads <= ${MAX_PRELOAD_CHUNK_BYTES} B, _headers, routes, and SVG notices).`,
+    `Verified static build artifacts (${preloadMatches.length} initial JS preloads <= ${MAX_PRELOAD_CHUNK_BYTES} B, routes, and SVG notices).`,
   );
 }
 
