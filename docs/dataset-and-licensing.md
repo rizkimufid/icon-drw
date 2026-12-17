@@ -1,6 +1,6 @@
 # Dataset dan lisensi ikon
 
-Status: pra-implementasi. Lisensi [MIT untuk kode aplikasi](../LICENSE) terpisah dari lisensi ikon.
+Status: pipeline impor dan verifikasi M2 tersedia (`pnpm icons:import`, `pnpm icons:verify`). Lisensi [MIT untuk kode aplikasi](../LICENSE) terpisah dari lisensi ikon.
 
 ## Acuan audit Lucide
 

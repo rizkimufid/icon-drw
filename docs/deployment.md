@@ -1,6 +1,6 @@
 # Deployment statis MVP
 
-Status: pra-implementasi. Target hosting: Cloudflare Pages (AR-009). M1 sudah menyediakan CI quality dan artefak `build/`; belum melakukan deployment. Alur impor ikon di bawah menjadi target M2, bukan langkah CI M1 saat ini.
+Status: pipeline impor, indeks, dan build statis tersedia (`pnpm icons:import`, `pnpm icons:index`, `pnpm icons:verify`, `pnpm build`) beserta CI quality. Target hosting: Cloudflare Pages (AR-009); deployment dan smoke test browser M4 belum dilakukan.
 
 ## Setup dan CI
 

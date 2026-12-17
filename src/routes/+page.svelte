@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
   import SectionHeading from '$lib/shared/components/SectionHeading.svelte';
 </script>
 
@@ -42,7 +43,14 @@
         <h3 class="font-semibold">Planned next</h3>
         <ul class="mt-3 list-disc space-y-2 pl-5 text-muted">
           <li>Import Lucide icons with their source and license notices.</li>
-          <li>Build and test local shape matching.</li>
+          <li>
+            Build and test local shape matching (<a
+              href={resolve('/prototype')}
+              class="font-medium text-accent underline"
+            >
+              open M2 prototype
+            </a>).
+          </li>
           <li>Add drawing controls, text filters, and an icon gallery.</li>
         </ul>
       </div>

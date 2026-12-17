@@ -1,0 +1,247 @@
+<script lang="ts">
+  import { base, resolve } from '$app/paths';
+  import { onMount } from 'svelte';
+  import { CanvasBoard } from '$lib/features/canvas';
+  import type { IconMeta, Metadata } from '$lib/features/icons';
+  import {
+    parseManifest,
+    parseMetadata,
+    type Manifest,
+    type MatchResult,
+  } from '$lib/features/matching';
+  import { searchIcons } from '$lib/features/search';
+  import { createPrototypeSession } from '../prototypeSession';
+
+  const MAX_GRID_RESULTS = 20;
+  const MAX_GALLERY_PREVIEW = 40;
+
+  let loadState = $state<'loading' | 'ready' | 'error'>('loading');
+  let workerState = $state<'loading' | 'ready' | 'error'>('loading');
+  let canvasFailed = $state(false);
+
+  let metadata = $state<Metadata | null>(null);
+  let manifest = $state<Manifest | null>(null);
+  let query = $state('');
+  let currentSignature = $state<Float32Array | null>(null);
+  let matchResults = $state<MatchResult[] | null>(null);
+  let lastMatchMs = $state<number | null>(null);
+  let matchStartedAt = 0;
+  let session: ReturnType<typeof createPrototypeSession> | null = null;
+
+  const iconById = $derived.by(() => {
+    const map: Record<string, IconMeta> = {};
+    if (!metadata) return map;
+    for (const icon of metadata.icons) map[icon.id] = icon;
+    return map;
+  });
+
+  const textMatches = $derived(metadata ? searchIcons(metadata.icons, query) : []);
+
+  const visibleIcons = $derived.by((): IconMeta[] => {
+    if (!metadata) return [];
+    if (currentSignature && matchResults) {
+      const resolved: IconMeta[] = [];
+      for (const item of matchResults.slice(0, MAX_GRID_RESULTS)) {
+        const icon = iconById[item.iconId];
+        if (icon) resolved.push(icon);
+      }
+      return resolved;
+    }
+    return textMatches.slice(0, MAX_GALLERY_PREVIEW);
+  });
+
+  const statusText = $derived.by(() => {
+    if (loadState === 'loading') return 'Loading icon metadata…';
+    if (loadState === 'error') return 'Failed to load icon metadata.';
+    if (currentSignature && workerState === 'error') {
+      return `Matcher index failed to load. Showing ${textMatches.length} text matches instead.`;
+    }
+    if (currentSignature && workerState === 'loading') {
+      return 'Preparing local shape index…';
+    }
+    if (currentSignature && matchResults) {
+      const timing = lastMatchMs !== null ? ` in ${Math.round(lastMatchMs)} ms` : '';
+      return `Showing ${visibleIcons.length} closest shape matches${timing}.`;
+    }
+    if (query.trim()) {
+      return `Showing ${Math.min(visibleIcons.length, MAX_GALLERY_PREVIEW)} of ${textMatches.length} text matches.`;
+    }
+    return `Showing ${visibleIcons.length} of ${metadata?.count ?? 0} Lucide icons. Draw on the canvas or type to filter.`;
+  });
+
+  function pushToWorker(): void {
+    if (!session) return;
+    if (!currentSignature) {
+      matchResults = null;
+      lastMatchMs = null;
+      session.update(null, []);
+      return;
+    }
+    matchStartedAt = performance.now();
+    session.update(
+      currentSignature,
+      textMatches.map((icon) => icon.id),
+    );
+  }
+
+  function handleCanvasChange(signature: Float32Array | null): void {
+    currentSignature = signature;
+    if (!signature) {
+      matchResults = null;
+      lastMatchMs = null;
+    }
+    pushToWorker();
+  }
+
+  function handleQueryInput(value: string): void {
+    query = value;
+    pushToWorker();
+  }
+
+  onMount(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const [rawMeta, rawManifest] = await Promise.all([
+          import('$lib/data/icons.meta.json'),
+          import('$lib/data/manifest.json'),
+        ]);
+        if (!active) return;
+        const parsedMeta = parseMetadata(rawMeta.default);
+        const parsedManifest = parseManifest(rawManifest.default);
+        metadata = parsedMeta;
+        manifest = parsedManifest;
+        loadState = 'ready';
+
+        const worker = new Worker(
+          new URL('$lib/features/matching/worker/matching.worker.ts', import.meta.url),
+          { type: 'module' },
+        );
+        session = createPrototypeSession(
+          worker,
+          {
+            schemaVersion: parsedMeta.schemaVersion,
+            datasetVersion: parsedMeta.datasetVersion,
+            count: parsedMeta.count,
+          },
+          {
+            ready: () => {
+              if (!active) return;
+              workerState = 'ready';
+              pushToWorker();
+            },
+            results: (results) => {
+              if (!active) return;
+              lastMatchMs = matchStartedAt > 0 ? performance.now() - matchStartedAt : null;
+              matchResults = results;
+            },
+            error: () => {
+              if (!active) return;
+              workerState = 'error';
+            },
+          },
+        );
+      } catch {
+        if (!active) return;
+        loadState = 'error';
+      }
+    })();
+
+    return () => {
+      active = false;
+      session?.dispose();
+      session = null;
+    };
+  });
+</script>
+
+<svelte:head>
+  <title>Icon Draw Search — M2 Prototype</title>
+  <meta
+    name="description"
+    content="M2 local draw-to-search prototype running Lucide shape matching in a Web Worker."
+  />
+</svelte:head>
+
+<div class="mx-auto max-w-6xl px-6 py-8">
+  <header class="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
+    <div class="flex flex-wrap items-center gap-3">
+      <a href={resolve('/')} class="text-lg font-semibold hover:underline">Icon Draw Search</a>
+      <span class="rounded-full bg-accent-soft px-3 py-1 text-sm font-medium text-accent">
+        M2 · Local Shape Prototype
+      </span>
+    </div>
+    {#if manifest}
+      <p class="text-xs text-muted">
+        {manifest.count} Lucide icons · {manifest.version} · dataset {manifest.datasetVersion.slice(
+          0,
+          12,
+        )}
+      </p>
+    {/if}
+  </header>
+
+  <main id="main-content" tabindex="-1" class="grid gap-8 lg:grid-cols-[22rem_1fr]">
+    <section aria-labelledby="canvas-heading" class="space-y-4">
+      <h1 id="canvas-heading" class="text-xl font-semibold">Sketch an icon</h1>
+      {#if canvasFailed}
+        <p role="alert" class="rounded border border-line bg-surface p-4 text-sm text-muted">
+          Canvas 2D could not be initialized in this browser. You can still search icons by text.
+        </p>
+      {:else}
+        <CanvasBoard onchange={handleCanvasChange} onerror={() => (canvasFailed = true)} />
+      {/if}
+    </section>
+
+    <section aria-labelledby="results-heading" class="space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="min-w-60 flex-1 space-y-1">
+          <label for="icon-search" class="block text-sm font-medium">Search icons</label>
+          <input
+            id="icon-search"
+            type="search"
+            value={query}
+            placeholder="Filter by name or tag (e.g. house, search, arrow)"
+            class="w-full rounded border border-line bg-surface px-3 py-2 text-sm"
+            oninput={(event) => handleQueryInput(event.currentTarget.value)}
+          />
+        </div>
+        <p class="text-xs text-muted">
+          Index status: <span class="font-medium text-ink">{workerState}</span>
+        </p>
+      </div>
+
+      <h2 id="results-heading" class="sr-only">Matching icons</h2>
+      <p role="status" aria-live="polite" class="text-sm text-muted">
+        {statusText}
+      </p>
+
+      {#if loadState === 'ready' && visibleIcons.length === 0}
+        <p class="rounded-panel border border-line bg-surface p-6 text-sm text-muted">
+          No icons matched your current filter. Try clearing the search text or drawing a simpler
+          shape.
+        </p>
+      {:else if visibleIcons.length > 0}
+        <ul class="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-5">
+          {#each visibleIcons as icon (icon.id)}
+            <li
+              class="flex flex-col items-center gap-2 rounded-panel border border-line bg-surface p-3 text-center"
+            >
+              <img
+                src={`${base}/${icon.svgPath}`}
+                alt=""
+                width="32"
+                height="32"
+                class="h-8 w-8"
+                loading="lazy"
+              />
+              <span class="w-full truncate text-xs font-medium" title={icon.name}>
+                {icon.name}
+              </span>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </section>
+  </main>
+</div>

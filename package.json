@@ -19,6 +19,10 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && tsc --project tsconfig.tools.json",
     "test": "vitest run",
     "test:watch": "vitest",
+    "icons:import": "node --import tsx scripts/import-icons.ts",
+    "icons:index": "node --import tsx scripts/build-icon-index.ts",
+    "icons:verify": "node --import tsx scripts/verify-icons.ts",
+    "icons:benchmark": "node --import tsx scripts/benchmark-m2.ts",
     "tooling:verify": "node --import tsx scripts/verify-tooling.ts"
   },
   "dependencies": {

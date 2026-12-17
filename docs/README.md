@@ -27,8 +27,8 @@ Sebelum bekerja/implementasi, agent harus mengikuti:
 - [Deployment](deployment.md) — build bersih, caching, smoke test dan rollback.
 
 ## Status
-- Fase saat ini: **M1 — fondasi aplikasi**.
-- Shell statis, kontrak tipe, tooling dan test dasar tersedia. Import ikon dan matching belum tersedia (M2).
+- Fase saat ini: **M2 — pipeline data ikon, matching dasar, dan prototipe lokal selesai** (siap menuju integrasi UI penuh M3).
+- Pipeline `icons:import`, `icons:index`, `icons:verify`, dan `icons:benchmark` tersedia untuk 2.199 ikon Lucide valid beserta notice ISC/MIT, indeks `shape-v1`, serta prototipe `/prototype`.
 - Stack implementasi: **SvelteKit + Svelte 5 + TypeScript + pnpm (static)**.
 - Requirement tambahan akan dicatat di `additional-requirements.md` sebelum masuk ke rencana implementasi.
 

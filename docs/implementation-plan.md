@@ -1,15 +1,20 @@
 # Rencana Implementasi (MVP)
 
 > Dasar: [`../icon-draw-search-prd.md`](../icon-draw-search-prd.md)  
-> Status: M1 fondasi tersedia (2026-12-17). M2–M4 belum diimplementasikan.
+> Status: M2 selesai (2026-12-17). M3–M4 belum diimplementasikan.
 
 ### Bukti M1
 - Shell SvelteKit 2 / Svelte 5 dengan prerender statis, Tailwind 4 dan kontrak tipe fitur.
 - Node 24.24.0 dan pnpm 10.34.10; dependency exact + lockfile, TypeScript strict termasuk skrip/config.
-- 10 test unit/komponen; CI lint, format, check, test, smoke tooling dan build statis.
+- 10 test unit/komponen awal; CI lint, format, check, test, smoke tooling dan build statis.
 - Pin Lucide dan notice ISC/MIT tersimpan; hash diverifikasi oleh `tooling:verify`.
-- Belum ada pipeline impor, algoritma normalisasi/matching atau worker runtime. Test kontrak matcher/worker akan ditambahkan saat M2, bukan dianggap lulus sekarang.
-- Validasi browser nyata dan deployment Cloudflare belum dilakukan; hasil component test jsdom bukan penggantinya.
+
+### Bukti M2
+- Pipeline `pnpm icons:import`, `pnpm icons:index`, `pnpm icons:verify`: mengimpor dan memvalidasi **2.199 ikon Lucide** (`2.085` ISC-only, `114` ISC + MIT Feather melalui pencocokan nama berkas dan alias upstream), menyisipkan notice XML lengkap setelah optimasi SVGO, serta menghasilkan `icons.meta.json`, `icons.index.v1.json` (`9,30 MiB` raw / `1,79 MiB` gzip / `4,83 MiB` Float32), dan `manifest.json` secara deterministik (`datasetVersion = 9c9aae32c8a9b0a310b9117d1c31f18c1f182c4476bca53b2b1b1246100c3a8c`).
+- Validasi keamanan SVG ketat (`scripts/lib/svg/validateSvg.ts`) tanpa DTD/entitas eksternal, menolak `<script>`, `<foreignObject>`, `on*`, `style`, `href`/`xlink:href`, dan `url()`.
+- Prototipe M2 di `/prototype` terhubung dengan `CanvasBoard`, Web Worker (`matching.worker.ts`), `ShapeBitmapMatcher`, dan filter teks `searchIcons`.
+- Benchmark M2 (`pnpm icons:benchmark`): **Hit@12 = 6/10** pada 10 sketsa konsep acuan (keterbatasan: sketsa stroke sintetis tipis 3 px vs tebal garis Lucide; `search`, `settings`, `menu` meleset dan `heart` di peringkat 13), latensi warm `n=100` dengan debounce 150 ms: **p50 = 152,75 ms**, **p95 = 152,90 ms** (match-only `p50 = 2,63 ms`, `p95 = 2,77 ms`), serta uji skalabilitas sintetis `5.000` (`p50 = 5,85 ms`) dan `10.000` (`p50 = 11,85 ms`).
+- Validasi browser nyata, UI penuh M3, evaluasi 300 sketsa AR-004, dan deployment Cloudflare Pages tetap menjadi target M3–M4.
 
 ## 1. Tujuan Dokumen
 Menetapkan **target** dan **strategi implementasi** MVP agar pengembangan bisa dimulai dengan scope yang jelas, terukur, dan mudah disesuaikan ketika ada requirement tambahan.
