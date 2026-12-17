@@ -10,6 +10,7 @@
     type MatchResult,
   } from '$lib/features/matching';
   import { searchIcons } from '$lib/features/search';
+  import AppHeader from '$lib/shared/components/AppHeader.svelte';
   import { createPrototypeSession } from '../prototypeSession';
 
   const MAX_GRID_RESULTS = 20;
@@ -163,29 +164,38 @@
   />
 </svelte:head>
 
-<div class="mx-auto max-w-6xl px-6 py-8">
-  <header class="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
-    <div class="flex flex-wrap items-center gap-3">
-      <a href={resolve('/')} class="text-lg font-semibold hover:underline">Icon Draw Search</a>
-      <span class="rounded-full bg-accent-soft px-3 py-1 text-sm font-medium text-accent">
-        M2 · Local Shape Prototype
-      </span>
-    </div>
+<AppHeader badge="M2 · Local Shape Prototype">
+  {#snippet nav()}
     {#if manifest}
-      <p class="text-xs text-muted">
-        {manifest.count} Lucide icons · {manifest.version} · dataset {manifest.datasetVersion.slice(
-          0,
-          12,
-        )}
-      </p>
+      <span class="hidden text-xs text-muted md:inline">
+        {manifest.count} Lucide icons · {manifest.version}
+      </span>
     {/if}
-  </header>
+    <a
+      href={resolve('/')}
+      class="inline-flex min-h-9 items-center rounded-lg px-2.5 text-sm font-medium text-accent transition hover:bg-accent-soft"
+    >
+      Main app
+    </a>
+  {/snippet}
+</AppHeader>
 
-  <main id="main-content" tabindex="-1" class="grid gap-8 lg:grid-cols-[22rem_1fr]">
-    <section aria-labelledby="canvas-heading" class="space-y-4">
-      <h1 id="canvas-heading" class="text-xl font-semibold">Sketch an icon</h1>
+<div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+  <main
+    id="main-content"
+    tabindex="-1"
+    class="grid gap-6 md:grid-cols-[18.5rem_1fr] md:items-start lg:grid-cols-[21.5rem_1fr] lg:gap-8"
+  >
+    <section
+      aria-labelledby="canvas-heading"
+      class="space-y-4 rounded-panel border border-line bg-surface p-4 shadow-panel md:sticky md:top-20"
+    >
+      <h1 id="canvas-heading" class="text-xl font-semibold text-ink">Sketch an icon</h1>
       {#if canvasFailed}
-        <p role="alert" class="rounded border border-line bg-surface p-4 text-sm text-muted">
+        <p
+          role="alert"
+          class="rounded-xl border border-danger/30 bg-danger-soft p-4 text-sm text-ink"
+        >
           Canvas 2D could not be initialized in this browser. You can still search icons by text.
         </p>
       {:else}
@@ -193,16 +203,16 @@
       {/if}
     </section>
 
-    <section aria-labelledby="results-heading" class="space-y-4">
+    <section aria-labelledby="results-heading" class="min-w-0 space-y-4">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div class="min-w-60 flex-1 space-y-1">
-          <label for="icon-search" class="block text-sm font-medium">Search icons</label>
+          <label for="icon-search" class="block text-sm font-medium text-ink">Search icons</label>
           <input
             id="icon-search"
             type="search"
             value={query}
             placeholder="Filter by name or tag (e.g. house, search, arrow)"
-            class="w-full rounded border border-line bg-surface px-3 py-2 text-sm"
+            class="min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted"
             oninput={(event) => handleQueryInput(event.currentTarget.value)}
           />
         </div>
@@ -222,20 +232,20 @@
           shape.
         </p>
       {:else if visibleIcons.length > 0}
-        <ul class="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-5">
+        <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
           {#each visibleIcons as icon (icon.id)}
             <li
-              class="flex flex-col items-center gap-2 rounded-panel border border-line bg-surface p-3 text-center"
+              class="flex flex-col items-center gap-2 rounded-panel border border-line bg-surface p-3 text-center shadow-panel"
             >
               <img
                 src={`${base}/${icon.svgPath}`}
                 alt=""
                 width="32"
                 height="32"
-                class="h-8 w-8"
+                class="h-8 w-8 dark:invert"
                 loading="lazy"
               />
-              <span class="w-full truncate text-xs font-medium" title={icon.name}>
+              <span class="w-full truncate text-xs font-medium text-ink" title={icon.name}>
                 {icon.name}
               </span>
             </li>

@@ -23,7 +23,9 @@
     open-source licenses and full notices inside each distributed SVG file.
     {#if iconCount !== undefined && datasetVersion}
       Imported dataset: <span class="font-medium text-ink">{iconCount} icons</span> (version
-      <code class="rounded bg-surface px-1 py-0.5 text-xs">{datasetVersion.slice(0, 12)}</code>).
+      <code class="rounded bg-surface-subtle px-1.5 py-0.5 text-xs text-ink">
+        {datasetVersion.slice(0, 12)}
+      </code>).
     {/if}
   </p>
 
@@ -32,7 +34,9 @@
   {:else if sources.length > 0}
     <div class="grid gap-4 md:grid-cols-2">
       {#each sources as source (source.set)}
-        <article class="space-y-3 rounded-panel border border-line bg-surface p-5 shadow-panel">
+        <article
+          class="space-y-3 rounded-panel border border-line bg-surface p-4 shadow-panel sm:p-5"
+        >
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-base font-semibold text-ink">Icon set: {source.set}</h3>
             <!-- eslint-disable svelte/no-navigation-without-resolve -->
@@ -41,19 +45,21 @@
               target="_blank"
               rel="noopener noreferrer"
               referrerpolicy="no-referrer"
-              class="text-xs font-medium text-accent underline"
+              class="text-xs font-medium text-accent hover:underline"
             >
               Upstream repository
             </a>
             <!-- eslint-enable svelte/no-navigation-without-resolve -->
           </div>
-          <p class="text-xs text-muted">
+          <p class="text-xs break-all text-muted">
             Pinned commit:
-            <code class="rounded bg-page px-1.5 py-0.5">{source.sourceVersion}</code>
+            <code class="rounded bg-surface-subtle px-1.5 py-0.5 text-ink">
+              {source.sourceVersion}
+            </code>
           </p>
           <div class="space-y-2">
             {#each Object.entries(source.notices) as [id, notice] (id)}
-              <details class="rounded border border-line bg-page p-3 text-xs">
+              <details class="rounded-xl border border-line bg-surface-subtle/60 p-3 text-xs">
                 <summary class="cursor-pointer font-medium text-ink">
                   {notice.identifier} ({id})
                 </summary>

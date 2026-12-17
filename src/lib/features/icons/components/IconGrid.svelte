@@ -15,18 +15,20 @@
   let { icons, totalCount, hasMore, ondetails, oncopy, ondownload, onloadmore }: Props = $props();
 </script>
 
-<div class="space-y-4">
-  <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+<div class="space-y-5">
+  <ul
+    class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+  >
     {#each icons as icon (icon.id)}
       <IconCard {icon} {ondetails} {oncopy} {ondownload} />
     {/each}
   </ul>
 
   {#if hasMore}
-    <div class="flex justify-center pt-2">
+    <div class="flex justify-center pt-1">
       <button
         type="button"
-        class="rounded border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition hover:bg-page"
+        class="min-h-11 rounded-xl border border-line bg-surface px-5 py-2.5 text-sm font-medium text-ink shadow-xs transition hover:border-line-strong hover:bg-surface-subtle"
         onclick={onloadmore}
       >
         Load more ({totalCount - icons.length} remaining)

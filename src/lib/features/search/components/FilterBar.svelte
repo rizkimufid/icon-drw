@@ -13,13 +13,19 @@
   let { sets, styles, selectedSet, selectedStyle, onsetchange, onstylechange }: Props = $props();
 </script>
 
-<div class="flex flex-wrap items-end gap-3">
-  <div class="space-y-1">
-    <label for="set-filter" class="block text-sm font-medium text-ink">Icon set</label>
+<div
+  class={styles.length > 0
+    ? 'grid grid-cols-2 gap-2.5 sm:flex sm:items-end sm:gap-3'
+    : 'flex items-end gap-3'}
+>
+  <div class="min-w-0 flex-1 space-y-1.5 sm:flex-initial">
+    <label for="set-filter" class="block text-xs font-medium tracking-wide text-muted uppercase">
+      Icon set
+    </label>
     <select
       id="set-filter"
       value={selectedSet}
-      class="rounded border border-line bg-surface px-3 py-2 text-sm text-ink"
+      class="min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-accent sm:w-auto"
       onchange={(event) => onsetchange(event.currentTarget.value)}
     >
       <option value="">All sets</option>
@@ -30,12 +36,17 @@
   </div>
 
   {#if styles.length > 0}
-    <div class="space-y-1">
-      <label for="style-filter" class="block text-sm font-medium text-ink">Style</label>
+    <div class="min-w-0 flex-1 space-y-1.5 sm:flex-initial">
+      <label
+        for="style-filter"
+        class="block text-xs font-medium tracking-wide text-muted uppercase"
+      >
+        Style
+      </label>
       <select
         id="style-filter"
         value={selectedStyle}
-        class="rounded border border-line bg-surface px-3 py-2 text-sm text-ink"
+        class="min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-accent sm:w-auto"
         onchange={(event) => onstylechange(event.currentTarget.value)}
       >
         <option value="">All styles</option>

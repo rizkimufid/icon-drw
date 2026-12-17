@@ -44,3 +44,12 @@ Setiap perubahan input membatalkan debounce dan mengusangkan respons terdahulu. 
 - Salin SVG tervalidasi saat pengguna meminta. Nyatakan sukses hanya setelah operasi berhasil; jika ditolak, tawarkan unduh. Gunakan nama aman `<set>-<slug>.svg`. Jika aset gagal dimuat, pertahankan hasil dan sediakan coba lagi.
 - Semua kontrol berlabel, urutan Tab mengikuti layout, fokus terlihat, slider kuas dapat diubah dengan panah. Teks merupakan alternatif tanpa menggambar. Umumkan perubahan jumlah hasil dan status aksi melalui live region tanpa memindahkan fokus setiap stroke.
 - Periksa kontras teks biasa minimal 4,5:1 dan kontrol penting 3:1 sebagai acuan QA. Uji zoom 200%, keyboard saja dan sentuhan nyata; jangan mengandalkan warna saja.
+
+## Tema (Dark Mode) dan Ergonomi Mobile & Tablet (AR-010)
+
+- **Mode tema**: dukung `Light`, `Dark`, dan `System` (`prefers-color-scheme`) via kelas `.dark` pada elemen akar dan penyimpanan `localStorage` (`icon-draw-search:theme`), dengan skrip inisialisasi awal di `app.html` untuk mencegah kilatan tema (FOUC).
+- **Kontras & pratinjau SVG**: gunakan token warna terpisah antara teks/ring aksen (`--color-accent`) dan tombol primer solid (`--color-accent-solid` berteks putih ≥ 4,5:1). Karena SVG Lucide memakai `stroke="currentColor"` dalam elemen `<img>`, terapkan `dark:invert` pada pratinjau ikon agar tetap terbaca jelas pada latar gelap. Pada kanvas, gambar stroke memakai warna tinta tema aktif saat tampil di layar, sementara `rasterizeDrawing` tetap merasterisasi di kanvas offscreen `#000` (berbasis kanal alfa) sehingga skor matching identik antara mode terang dan gelap.
+- **Tata letak responsif**:
+  - **Mobile (`< 768px`)**: kanvas berada di atas hasil dalam kartu terpusat yang dapat dilipat/dibuka (*collapsible*, terbuka secara default) dengan bantalan samping ringkas (`px-4`), tanpa scroll horizontal. Modal detail tampil bergaya *bottom-sheet* ramah jempol.
+  - **Tablet (`>= 768px`) & Desktop (`>= 1024px`)**: tata letak 2 kolom (`md:grid-cols-[18.5rem_1fr]` lalu `lg:grid-cols-[21.5rem_1fr]`) dengan panel kanvas menempel (`md:sticky md:top-6`) agar pengguna dapat menggambar ulang sambil menggulir daftar hasil.
+- **Target sentuh & kontrol**: tombol aksi kartu (`Details`, `Copy`, `Save`), kontrol kanvas (`Undo`, `Clear`, pengatur kuas +/- serta slider), input pencarian, dan dropdown filter memakai tinggi target minimal 40–44 px (`min-h-10`/`min-h-11`). Kartu tetap mempertahankan tiga tombol terpisah dengan ikon UI inline + label jelas.

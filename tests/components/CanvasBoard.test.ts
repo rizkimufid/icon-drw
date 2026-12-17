@@ -131,5 +131,12 @@ describe('drawing history and CanvasBoard', () => {
     expect(clearBtn.disabled).toBe(false);
     expect(onchange.mock.calls.at(-1)?.[0]).toBeInstanceOf(Float32Array);
     expect(onerror).not.toHaveBeenCalled();
+
+    const increaseBtn = screen.getByRole('button', { name: 'Increase brush size' });
+    const decreaseBtn = screen.getByRole('button', { name: 'Decrease brush size' });
+    await fireEvent.click(increaseBtn);
+    expect(screen.getByLabelText(/Brush size: 4 px/)).toBeTruthy();
+    await fireEvent.click(decreaseBtn);
+    expect(screen.getByLabelText(/Brush size: 3 px/)).toBeTruthy();
   });
 });

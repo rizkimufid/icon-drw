@@ -38,12 +38,13 @@ export function paintDrawing(
   context: CanvasRenderingContext2D,
   drawing: CanvasDrawing,
   size: number,
+  strokeColor = '#000',
 ): void {
   context.setTransform(1, 0, 0, 1, 0, 0);
   context.clearRect(0, 0, size, size);
   context.scale(size / drawing.logicalSize, size / drawing.logicalSize);
-  context.strokeStyle = '#000';
-  context.fillStyle = '#000';
+  context.strokeStyle = strokeColor;
+  context.fillStyle = strokeColor;
   context.lineCap = 'round';
   context.lineJoin = 'round';
   for (const stroke of drawing.strokes) {

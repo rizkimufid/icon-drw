@@ -174,4 +174,17 @@ describe('MVP workspace page', () => {
     expect(screen.getByRole('button', { name: 'Download SVG' })).toBeTruthy();
     expect(screen.getByText('heart')).toBeTruthy();
   });
+
+  it('exposes theme switcher and mobile canvas toggle without hiding controls by default', async () => {
+    render(WorkspacePage);
+
+    expect(screen.getByRole('group', { name: 'Color theme' })).toBeTruthy();
+    const padToggle = screen.getByRole('button', { name: 'Hide pad' });
+    expect(padToggle.getAttribute('aria-expanded')).toBe('true');
+
+    await fireEvent.click(padToggle);
+    expect(screen.getByRole('button', { name: 'Show pad' }).getAttribute('aria-expanded')).toBe(
+      'false',
+    );
+  });
 });

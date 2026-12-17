@@ -22,15 +22,18 @@
     type MatchResult,
   } from '$lib/features/matching';
   import { FilterBar, searchIcons, SearchBar } from '$lib/features/search';
+  import AppHeader from '$lib/shared/components/AppHeader.svelte';
 
   const GALLERY_PAGE_SIZE = 40;
   const SHAPE_LIMIT = 20;
+  const SKELETON_COUNT = 10;
 
   let metadataState = $state<'loading' | 'ready' | 'error'>('loading');
   let indexState = $state<'loading' | 'ready' | 'error'>('loading');
   let indexErrorCode = $state<'INIT' | 'INDEX' | 'MATCH' | null>(null);
   let canvasFailed = $state(false);
   let isMatching = $state(false);
+  let isMobileCanvasExpanded = $state(true);
 
   let metadata = $state<Metadata | null>(null);
   let manifest = $state<Manifest | null>(null);
@@ -308,74 +311,102 @@
   />
 </svelte:head>
 
-<div class="mx-auto max-w-6xl px-6 py-8">
-  <header class="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
-    <div class="flex flex-wrap items-center gap-3">
-      <a href={resolve('/')} class="text-xl font-semibold tracking-tight text-ink">
-        Icon Draw Search
-      </a>
-      {#if manifest}
-        <span class="rounded-full bg-accent-soft px-3 py-1 text-xs font-medium text-accent">
-          {manifest.count} Lucide icons
-        </span>
-      {/if}
-    </div>
-    <nav aria-label="Primary navigation" class="flex items-center gap-4 text-sm font-medium">
-      <a href="#licenses" class="text-muted hover:text-ink hover:underline">Attribution</a>
-      <a href={resolve('/licenses')} class="text-accent hover:underline">Licenses</a>
-    </nav>
-  </header>
+<AppHeader {...manifest ? { badge: `${manifest.count} Lucide icons` } : {}}>
+  {#snippet nav()}
+    <a
+      href="#licenses"
+      class="inline-flex min-h-9 items-center rounded-lg px-2.5 text-sm font-medium text-muted transition hover:bg-surface-subtle hover:text-ink"
+    >
+      Attribution
+    </a>
+    <a
+      href={resolve('/licenses')}
+      class="inline-flex min-h-9 items-center rounded-lg px-2.5 text-sm font-medium text-accent transition hover:bg-accent-soft"
+    >
+      Licenses
+    </a>
+  {/snippet}
+</AppHeader>
 
+<div class="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
   <main id="main-content" tabindex="-1" class="space-y-10">
-    <div class="grid gap-8 lg:grid-cols-[21rem_1fr]">
-      <section aria-labelledby="canvas-heading" class="space-y-4">
-        <div class="space-y-1">
-          <h1 id="canvas-heading" class="text-xl font-semibold text-ink">Draw an icon</h1>
-          <p class="text-sm text-muted">
-            Sketch a shape locally or combine it with text and set filters.
-          </p>
+    <div
+      class="grid gap-6 md:grid-cols-[18.5rem_1fr] md:items-start lg:grid-cols-[21.5rem_1fr] lg:gap-8"
+    >
+      <section
+        aria-labelledby="canvas-heading"
+        class="rounded-panel border border-line bg-surface p-3.5 shadow-panel sm:p-4 md:sticky md:top-20"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <div class="space-y-1">
+            <h1
+              id="canvas-heading"
+              class="text-lg font-semibold tracking-tight text-ink sm:text-xl"
+            >
+              Draw an icon
+            </h1>
+            <p class="text-xs leading-relaxed text-muted sm:text-sm">
+              Sketch a shape locally or combine it with text and set filters.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg border border-line bg-surface-subtle px-2.5 text-xs font-medium text-ink transition hover:bg-page md:hidden"
+            aria-expanded={isMobileCanvasExpanded}
+            aria-controls="canvas-workspace-body"
+            onclick={() => (isMobileCanvasExpanded = !isMobileCanvasExpanded)}
+          >
+            {isMobileCanvasExpanded ? 'Hide pad' : 'Show pad'}
+          </button>
         </div>
 
-        {#if canvasFailed}
-          <div
-            role="alert"
-            class="rounded-panel border border-line bg-surface p-4 text-sm text-ink"
-          >
-            Canvas 2D could not be initialized in this browser. You can still browse and search
-            icons by keyword.
-          </div>
-        {:else}
-          <CanvasBoard onchange={handleCanvasChange} onerror={() => (canvasFailed = true)} />
-        {/if}
+        <div
+          id="canvas-workspace-body"
+          class={isMobileCanvasExpanded ? 'mt-4 block' : 'mt-4 hidden md:block'}
+        >
+          {#if canvasFailed}
+            <div
+              role="alert"
+              class="rounded-xl border border-danger/30 bg-danger-soft p-4 text-sm text-ink"
+            >
+              Canvas 2D could not be initialized in this browser. You can still browse and search
+              icons by keyword.
+            </div>
+          {:else}
+            <CanvasBoard onchange={handleCanvasChange} onerror={() => (canvasFailed = true)} />
+          {/if}
+        </div>
       </section>
 
-      <section aria-labelledby="results-heading" class="space-y-4">
+      <section aria-labelledby="results-heading" class="min-w-0 space-y-4">
         <h2 id="results-heading" class="sr-only">Search and icon results</h2>
 
-        <div class="flex flex-wrap items-end gap-3">
-          <SearchBar
-            value={query}
-            oninput={handleQueryInput}
-            onclear={() => handleQueryInput('')}
-          />
-          <FilterBar
-            sets={availableSets}
-            styles={availableStyles}
-            {selectedSet}
-            {selectedStyle}
-            onsetchange={handleSetChange}
-            onstylechange={handleStyleChange}
-          />
+        <div class="rounded-panel border border-line bg-surface p-3.5 shadow-panel sm:p-4">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <SearchBar
+              value={query}
+              oninput={handleQueryInput}
+              onclear={() => handleQueryInput('')}
+            />
+            <FilterBar
+              sets={availableSets}
+              styles={availableStyles}
+              {selectedSet}
+              {selectedStyle}
+              onsetchange={handleSetChange}
+              onstylechange={handleStyleChange}
+            />
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
           <p role="status" aria-live="polite" class="text-sm text-muted">
             {statusMessage}
           </p>
           {#if metadataState === 'error'}
             <button
               type="button"
-              class="rounded border border-line bg-surface px-3 py-1.5 text-xs font-medium text-accent hover:bg-page"
+              class="min-h-9 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-accent transition hover:bg-surface-subtle"
               onclick={() => void loadCollection()}
             >
               Retry loading icons
@@ -383,7 +414,7 @@
           {:else if indexState === 'error' && metadata}
             <button
               type="button"
-              class="rounded border border-line bg-surface px-3 py-1.5 text-xs font-medium text-accent hover:bg-page"
+              class="min-h-9 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-accent transition hover:bg-surface-subtle"
               onclick={() => metadata && startMatchingWorker(metadata)}
             >
               Reload index
@@ -392,7 +423,10 @@
         </div>
 
         {#if indexState === 'error' && indexErrorCode === 'INDEX'}
-          <p role="alert" class="rounded border border-line bg-surface p-3 text-sm text-ink">
+          <p
+            role="alert"
+            class="rounded-xl border border-danger/30 bg-danger-soft p-3.5 text-sm text-ink"
+          >
             The shape index version or integrity check did not match. Text search and gallery remain
             available.
           </p>
@@ -402,43 +436,69 @@
           <div
             role={actionStatus.kind === 'error' ? 'alert' : 'status'}
             aria-live="polite"
-            class="flex flex-wrap items-center justify-between gap-3 rounded border border-line bg-surface px-4 py-2.5 text-sm text-ink"
+            class={actionStatus.kind === 'error'
+              ? 'flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger/30 bg-danger-soft px-4 py-2.5 text-sm text-ink'
+              : 'flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm text-ink shadow-xs'}
           >
             <span>{actionStatus.message}</span>
-            {#if actionStatus.fallbackIcon}
+            <div class="flex items-center gap-2">
+              {#if actionStatus.fallbackIcon}
+                <button
+                  type="button"
+                  class="min-h-9 rounded-lg border border-line bg-surface px-3 py-1 text-xs font-medium text-accent transition hover:bg-surface-subtle"
+                  onclick={() =>
+                    actionStatus?.fallbackIcon &&
+                    void handleDownload(actionStatus.fallbackIcon, actionStatus.fallbackSvg)}
+                >
+                  Download SVG
+                </button>
+              {:else if actionStatus.retryAction}
+                <button
+                  type="button"
+                  class="min-h-9 rounded-lg border border-line bg-surface px-3 py-1 text-xs font-medium text-accent transition hover:bg-surface-subtle"
+                  onclick={() => {
+                    const retry = actionStatus?.retryAction;
+                    if (!retry) return;
+                    if (retry.type === 'copy') void handleCopy(retry.icon);
+                    else void handleDownload(retry.icon);
+                  }}
+                >
+                  Retry
+                </button>
+              {/if}
               <button
                 type="button"
-                class="rounded border border-line bg-page px-3 py-1 text-xs font-medium text-accent hover:bg-surface"
-                onclick={() =>
-                  actionStatus?.fallbackIcon &&
-                  void handleDownload(actionStatus.fallbackIcon, actionStatus.fallbackSvg)}
+                class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg text-xs text-muted transition hover:bg-surface-subtle hover:text-ink"
+                aria-label="Dismiss notification"
+                onclick={() => (actionStatus = null)}
               >
-                Download SVG
+                ✕
               </button>
-            {:else if actionStatus.retryAction}
-              <button
-                type="button"
-                class="rounded border border-line bg-page px-3 py-1 text-xs font-medium text-accent hover:bg-surface"
-                onclick={() => {
-                  const retry = actionStatus?.retryAction;
-                  if (!retry) return;
-                  if (retry.type === 'copy') void handleCopy(retry.icon);
-                  else void handleDownload(retry.icon);
-                }}
-              >
-                Retry
-              </button>
-            {/if}
+            </div>
           </div>
         {/if}
 
-        {#if metadataState === 'ready' && visibleIcons.length === 0}
+        {#if metadataState === 'loading'}
+          <ul
+            aria-hidden="true"
+            class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+          >
+            {#each Array.from({ length: SKELETON_COUNT }, (_, i) => i) as item (item)}
+              <li
+                class="h-36 animate-pulse rounded-panel border border-line bg-surface p-3 shadow-panel"
+              >
+                <div class="mx-auto mt-2 h-12 w-12 rounded-xl bg-surface-subtle"></div>
+                <div class="mx-auto mt-3 h-3 w-20 rounded bg-surface-subtle"></div>
+              </li>
+            {/each}
+          </ul>
+        {:else if metadataState === 'ready' && visibleIcons.length === 0}
           <div class="space-y-3 rounded-panel border border-line bg-surface p-6 text-sm text-muted">
             <p>No icons matched your current filters or sketch.</p>
             {#if hasActiveFilters}
               <button
                 type="button"
-                class="rounded border border-line bg-page px-3 py-1.5 text-xs font-medium text-ink hover:bg-surface"
+                class="min-h-10 rounded-xl border border-line bg-surface-subtle px-4 py-2 text-xs font-medium text-ink transition hover:bg-page"
                 onclick={resetFilters}
               >
                 Reset filters

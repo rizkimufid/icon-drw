@@ -96,3 +96,36 @@ User/Owner menyetujui seluruh delapan rekomendasi melalui chat pada 2026-12-17. 
 | AR-007 | Accepted | P1 / M3 | UI berbahasa Inggris untuk pengguna global. | Uji label, status, galat dan teks aksesibilitas. Dokumentasi internal tetap bahasa Indonesia. |
 | AR-008 | Accepted | P1 / M1 | MIT untuk kode aplikasi. | Sertakan [LICENSE](../LICENSE); lisensi ikon tetap berlaku terpisah. |
 | AR-009 | Accepted | P1 / M4 | Hosting statis Cloudflare Pages. | Verifikasi preview, HTTPS, cache dan rollback sebelum rilis. |
+
+### AR-010 — Audit tampilan, dukungan dark mode, dan optimasi UX mobile & tablet
+- Tanggal: 2026-12-17
+- Pemohon: User/Owner
+- Status: Accepted
+- Prioritas: P1
+- Fase target: M4
+
+**Deskripsi**
+Melakukan audit menyeluruh, perapian visual, dan perancangan ulang antarmuka agar lebih rapi dan modern, menambahkan dukungan **dark mode** (Light / Dark / System dengan persistensi lokal), serta meningkatkan kemudahan penggunaan pada **mobile dan tablet** (tata letak responsif, panel kanvas sticky di tablet/desktop, target sentuh minimal 40–44 px, modal ramah layar sentuh, dan kontrol kanvas ergonomis).
+
+**Alasan / Nilai**
+- Antarmuka awal masih bersifat prototipe/utilitarian dan belum melalui audit visual maupun ergonomi lintas ukuran layar.
+- Pengguna mobile dan tablet membutuhkan target sentuh memadai, navigasi kanvas-ke-hasil yang ringkas, serta tata letak adaptif tanpa scroll horizontal.
+- Dark mode meningkatkan kenyamanan visual dan mengikuti preferensi sistem pengguna.
+
+**Dampak**
+- Scope/UX: Mengganti keputusan `D-003` (dari sekadar touch dasar menjadi responsif penuh untuk mobile & tablet) dan `D-005` (menambahkan dark mode). Menjaga seluruh perilaku inti MVP (ruang kerja langsung, bahasa Inggris UI, matching lokal tanpa upload, 3 tombol aksi kartu terpisah, undo 30 aksi).
+- Data/schema: Tidak ada perubahan.
+- Matching/algoritma: Tidak ada perubahan (`rasterizeDrawing` tetap menggunakan alpha channel offscreen `#000` sehingga hasil deterministik identik di light/dark mode).
+- Performa: Minimal; toggle tema menggunakan CSS custom properties dan penyimpanan preferensi lokal `localStorage`.
+- Lisensi/legal: Tidak ada dampak; atribusi dan notice lisensi tetap tampil jelas di halaman utama, modal detail, dan `/licenses`.
+- Testing/QA: Tambahkan unit/component tests untuk tema, redraw kanvas saat tema berubah, kontrol mobile/tablet, serta verifikasi `lint`, `check`, `test`, dan `build`.
+
+**Catatan Implementasi**
+- Aset ikon Lucide memakai `stroke="currentColor"` dalam `<img>`; gunakan filter `dark:invert` agar tetap kontras di permukaan gelap.
+- Pastikan backdrop modal memakai scrim gelap eksplisit agar tetap terbaca pada dark mode.
+- Beri tombol primary solid token kontras tinggi (`--color-accent-solid`) terpisah dari warna aksen teks/ring (`--color-accent`).
+
+**Keputusan**
+- Disetujui oleh: User/Owner (chat)
+- Tanggal keputusan: 2026-12-17
+- Tindak lanjut: Dokumentasikan audit di `ux-ui-specification.md`, perbarui `decisions.md`, lalu implementasikan dan verifikasi.

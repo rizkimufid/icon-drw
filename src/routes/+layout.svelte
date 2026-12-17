@@ -12,7 +12,7 @@
 
 <a
   href="#main-content"
-  class="sr-only fixed top-4 left-4 z-10 rounded-lg bg-surface px-4 py-2 text-accent focus:not-sr-only"
+  class="sr-only fixed top-4 left-4 z-50 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-medium text-accent shadow-elevated focus:not-sr-only"
 >
   Skip to content
 </a>

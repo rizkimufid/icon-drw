@@ -3,6 +3,7 @@
   import { onMount } from 'svelte';
   import { LicensesSection, type Metadata } from '$lib/features/icons';
   import { parseMetadata } from '$lib/features/matching';
+  import AppHeader from '$lib/shared/components/AppHeader.svelte';
 
   let metadata = $state<Metadata | null>(null);
   let loadState = $state<'loading' | 'ready' | 'error'>('loading');
@@ -31,19 +32,23 @@
   />
 </svelte:head>
 
-<div class="mx-auto max-w-4xl px-6 py-10">
-  <header class="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
-    <a href={resolve('/')} class="text-xl font-semibold tracking-tight text-ink hover:underline">
-      Icon Draw Search
-    </a>
-    <a href={resolve('/')} class="text-sm font-medium text-accent hover:underline">
+<AppHeader>
+  {#snippet nav()}
+    <a
+      href={resolve('/')}
+      class="inline-flex min-h-9 items-center rounded-lg px-2.5 text-sm font-medium text-accent transition hover:bg-accent-soft"
+    >
       Back to icon search
     </a>
-  </header>
+  {/snippet}
+</AppHeader>
 
+<div class="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
   <main id="main-content" tabindex="-1" class="space-y-8">
     <div class="space-y-3">
-      <h1 class="text-3xl font-semibold tracking-tight text-ink">Licenses & Attribution</h1>
+      <h1 class="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+        Licenses & Attribution
+      </h1>
       <p class="leading-relaxed text-muted">
         Icon Draw Search application code is released under the MIT License. All icon assets
         preserve their upstream open-source licenses and embedded XML notices.
@@ -52,7 +57,7 @@
 
     <section
       aria-labelledby="app-license-heading"
-      class="space-y-3 rounded-panel border border-line bg-surface p-6 shadow-panel"
+      class="space-y-3 rounded-panel border border-line bg-surface p-5 shadow-panel sm:p-6"
     >
       <h2 id="app-license-heading" class="text-lg font-semibold text-ink">
         Application License (MIT)
@@ -73,12 +78,12 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     {:else if loadState === 'error'}
       <div
         role="alert"
-        class="space-y-3 rounded-panel border border-line bg-surface p-6 text-sm text-ink"
+        class="space-y-3 rounded-panel border border-danger/30 bg-danger-soft p-6 text-sm text-ink"
       >
         <p>Could not load icon metadata for attribution.</p>
         <button
           type="button"
-          class="rounded border border-line bg-page px-3 py-1.5 text-xs font-medium text-accent hover:bg-surface"
+          class="min-h-10 rounded-xl border border-line bg-surface px-4 py-2 text-xs font-medium text-accent transition hover:bg-surface-subtle"
           onclick={() => void load()}
         >
           Retry
