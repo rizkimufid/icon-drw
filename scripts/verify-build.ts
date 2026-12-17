@@ -29,12 +29,15 @@ async function main(): Promise<void> {
   assert.ok(!indexHtml.includes(SHAPE_ALGORITHM), 'Initial HTML must not embed the shape index');
 
   const basePath = process.env.BASE_PATH ?? '';
-  if (basePath) {
-    assert.ok(
-      indexHtml.includes(`${basePath}/licenses/`),
-      `Root page must link to ${basePath}/licenses/ for the GitHub Pages project site`,
+  const licensePath = `${basePath}/licenses/`;
+  const hasLicenseLink = [...indexHtml.matchAll(/href="([^"]+)"/g)].some((match) => {
+    const href = match[1];
+    return (
+      href !== undefined &&
+      new URL(href, `https://pages.invalid${basePath}/`).pathname === licensePath
     );
-  }
+  });
+  assert.ok(hasLicenseLink, `Root page must link to ${licensePath}`);
 
   const preloadMatches = [...indexHtml.matchAll(/href="([^"]+\.js)"/g)];
   assert.ok(preloadMatches.length > 0, 'Expected modulepreload JS chunks in build/index.html');
