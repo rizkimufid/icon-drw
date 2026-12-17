@@ -17,10 +17,7 @@ async function main(): Promise<void> {
     readFile(resolve(buildDir, 'prototype/index.html'), 'utf8'),
   ]);
 
-  assert.ok(
-    indexHtml.includes('id="licenses"'),
-    'build/index.html must include #licenses anchor',
-  );
+  assert.ok(indexHtml.includes('id="licenses"'), 'build/index.html must include #licenses anchor');
   assert.ok(
     licensesHtml.includes('Licenses'),
     'build/licenses/index.html must render Licenses heading',
@@ -29,10 +26,7 @@ async function main(): Promise<void> {
     prototypeHtml.includes('Sketch an icon'),
     'build/prototype/index.html must render prototype',
   );
-  assert.ok(
-    !indexHtml.includes(SHAPE_ALGORITHM),
-    'Initial HTML must not embed the shape index',
-  );
+  assert.ok(!indexHtml.includes(SHAPE_ALGORITHM), 'Initial HTML must not embed the shape index');
 
   const basePath = process.env.BASE_PATH ?? '';
   if (basePath) {
