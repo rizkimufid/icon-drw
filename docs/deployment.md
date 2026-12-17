@@ -1,6 +1,6 @@
 # Deployment statis MVP
 
-Status: pra-implementasi. Target hosting: Cloudflare Pages (AR-009). Perintah berikut adalah rencana setelah setup, bukan skrip yang sudah tersedia.
+Status: pra-implementasi. Target hosting: Cloudflare Pages (AR-009). M1 sudah menyediakan CI quality dan artefak `build/`; belum melakukan deployment. Alur impor ikon di bawah menjadi target M2, bukan langkah CI M1 saat ini.
 
 ## Setup dan CI
 

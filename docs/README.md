@@ -27,9 +27,9 @@ Sebelum bekerja/implementasi, agent harus mengikuti:
 - [Deployment](deployment.md) — build bersih, caching, smoke test dan rollback.
 
 ## Status
-- Fase saat ini: **Dokumentasi pra-implementasi**.
-- Belum ada kode aplikasi.
-- Stack default yang direncanakan: **SvelteKit + Svelte 5 + TypeScript + pnpm (static)**.
+- Fase saat ini: **M1 — fondasi aplikasi**.
+- Shell statis, kontrak tipe, tooling dan test dasar tersedia. Import ikon dan matching belum tersedia (M2).
+- Stack implementasi: **SvelteKit + Svelte 5 + TypeScript + pnpm (static)**.
 - Requirement tambahan akan dicatat di `additional-requirements.md` sebelum masuk ke rencana implementasi.
 
 ## Cara Pakai Dokumen Ini

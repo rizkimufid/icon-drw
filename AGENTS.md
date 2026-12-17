@@ -8,7 +8,7 @@ Build a web app for an **open-source icon gallery with draw-to-search**:
 - Users draw an icon shape on a canvas.
 - The app suggests the most similar icons from a local icon collection.
 - MVP matching runs **client-side only** (no user drawing upload).
-- Project is currently in **pre-implementation / documentation-first** phase.
+- Project is at **M1 foundation**: static shell, typed contracts and quality tooling exist. Icon import and matching belong to M2; functional canvas/gallery to M3.
 
 ## Read This First (Required)
 1. `docs/README.md` — docs index and current status

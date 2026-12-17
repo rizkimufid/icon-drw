@@ -1,0 +1,8 @@
+{
+  "lucide": {
+    "repository": "https://github.com/lucide-icons/lucide",
+    "revision": "4efd7845f98665cbc764c055fa90f3ac526ffc90",
+    "licenseFile": "licenses/lucide.txt",
+    "licenseSha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
+  }
+}

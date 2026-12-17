@@ -2,7 +2,7 @@
 
 Web app galeri ikon open-source dengan fitur **draw-to-search** (gambar bentuk ikon, lalu dapatkan saran ikon yang mirip).
 
-> Status: **pra-implementasi / documentation-first**.
+> Status: **M1 — fondasi aplikasi tersedia**. Kanvas, pencarian dan koleksi ikon belum diimplementasikan.
 
 ## Untuk Agent / Kontributor
 
@@ -21,7 +21,34 @@ Web app galeri ikon open-source dengan fitur **draw-to-search** (gambar bentuk i
 - UI berbahasa Inggris. Cari dengan teks, sketsa, atau keduanya; undo hingga 30 aksi termasuk clear.
 
 ## Berkontribusi
-Belum ada aplikasi, `package.json` atau perintah instalasi yang bisa dijalankan. Mulai dari [keputusan M1](docs/decisions.md) dan [rencana kerja](docs/implementation-plan.md). Ajukan perubahan scope sebagai `Proposed` di [log requirement](docs/additional-requirements.md). Untuk review, jelaskan masalah, ID requirement terkait, perubahan, dan bukti pemeriksaan. Jangan sertakan sketsa pengguna atau aset tanpa izin.
+Gunakan Node **24.24.0** (lihat `.node-version`) dan pnpm **10.34.10**. Versi dependency dikunci dalam `package.json` dan `pnpm-lock.yaml`.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Quality gates dan preview produksi:
+
+```sh
+pnpm format:check
+pnpm lint
+pnpm check
+pnpm test
+pnpm tooling:verify
+pnpm build
+pnpm preview
+```
+
+`build/` adalah output statis untuk Cloudflare Pages. `pnpm check` memeriksa aplikasi serta konfigurasi/skrip build. CI melakukan pemeriksaan yang sama, tanpa deployment otomatis.
+
+`tooling:verify` menguji SVGO → resvg, determinisme sederhana, Zod dan hash notice Lucide; **bukan** validasi seluruh dataset. Pin sumber tersedia di `scripts/icon-sources.json`. `icons:import`, `icons:index`, dan `icons:verify` belum tersedia sampai M2; tidak ada placeholder yang berpura-pura menghasilkan data.
+
+Tailwind **4** memakai plugin Vite dan token CSS di `src/app.css`; SvelteKit **2**, Vite **7**, Vitest **4**, dan TypeScript **5.9** dipilih untuk kompatibilitas konfigurasi. Upgrade major harus diuji, bukan dilakukan otomatis.
+
+Folder `.tools/` dan `.pnpm-store/` hanya cache lokal yang diabaikan Git; gunakan instalasi Node/pnpm sendiri pada checkout baru. Riwayat dokumentasi tidak diformat massal oleh quality gate kode.
+
+ Mulai dari [keputusan M1](docs/decisions.md) dan [rencana kerja](docs/implementation-plan.md). Ajukan perubahan scope sebagai `Proposed` di [log requirement](docs/additional-requirements.md). Untuk review, jelaskan masalah, ID requirement terkait, perubahan, dan bukti pemeriksaan. Jangan sertakan sketsa pengguna atau aset tanpa izin.
 
 Kode aplikasi: [MIT](LICENSE). Ikon pihak ketiga tetap mengikuti lisensi sumber masing-masing.
 

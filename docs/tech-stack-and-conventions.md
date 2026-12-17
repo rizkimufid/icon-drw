@@ -3,6 +3,8 @@
 > Status: Disetujui untuk MVP (2026-12-17)
 > Berlaku untuk MVP kecuali ada requirement yang disetujui di `additional-requirements.md`.
 
+M1 memakai SvelteKit 2.70.4, Svelte 5.61.1, Vite 7.3.8, TypeScript 5.9.3, Tailwind 4.3.5 dan Vitest 4.1.12. Versi exact lainnya ada di `package.json`. SvelteKit 3 tidak dipakai karena menghapus pola `svelte.config.js`. Folder implementasi dibuat saat ada modul nyata, bukan sebagai placeholder kosong. Skrip `icons:*` tetap target M2; M1 menyediakan `tooling:verify`. Formatting gate berlaku untuk kode/config; Markdown lama dan notice pihak ketiga dipertahankan.
+
 Dokumen ini adalah acuan teknis utama untuk implementasi. Jika agent/developer mulai coding, ikuti dokumen ini.
 
 ## 1. Ringkasan Keputusan

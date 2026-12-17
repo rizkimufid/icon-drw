@@ -1,7 +1,15 @@
 # Rencana Implementasi (MVP)
 
 > Dasar: [`../icon-draw-search-prd.md`](../icon-draw-search-prd.md)  
-> Status: Scope disetujui, pra-implementasi (2026-12-17)
+> Status: M1 fondasi tersedia (2026-12-17). M2–M4 belum diimplementasikan.
+
+### Bukti M1
+- Shell SvelteKit 2 / Svelte 5 dengan prerender statis, Tailwind 4 dan kontrak tipe fitur.
+- Node 24.24.0 dan pnpm 10.34.10; dependency exact + lockfile, TypeScript strict termasuk skrip/config.
+- 10 test unit/komponen; CI lint, format, check, test, smoke tooling dan build statis.
+- Pin Lucide dan notice ISC/MIT tersimpan; hash diverifikasi oleh `tooling:verify`.
+- Belum ada pipeline impor, algoritma normalisasi/matching atau worker runtime. Test kontrak matcher/worker akan ditambahkan saat M2, bukan dianggap lulus sekarang.
+- Validasi browser nyata dan deployment Cloudflare belum dilakukan; hasil component test jsdom bukan penggantinya.
 
 ## 1. Tujuan Dokumen
 Menetapkan **target** dan **strategi implementasi** MVP agar pengembangan bisa dimulai dengan scope yang jelas, terukur, dan mudah disesuaikan ketika ada requirement tambahan.

@@ -1,0 +1,11 @@
+node_modules/
+.svelte-kit/
+build/
+coverage/
+.tools/
+.pnpm-store/
+.env
+.env.*
+!.env.example
+src/lib/data/
+static/icons/

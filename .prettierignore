@@ -1,0 +1,13 @@
+node_modules/
+.svelte-kit/
+build/
+coverage/
+.tools/
+.pnpm-store/
+pnpm-lock.yaml
+src/lib/data/
+static/icons/
+
+# Preserve editorial Markdown and upstream notices.
+**/*.md
+licenses/
