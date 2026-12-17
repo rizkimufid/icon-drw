@@ -8,13 +8,23 @@ Sebelum bekerja/implementasi, agent harus mengikuti:
 - [`../CLAUDE.md`](../CLAUDE.md) (pointer untuk Claude/agent yang membaca file ini)
 
 ## Sumber Utama
-- **PRD:** [`../icon-draw-search-prd.md`](../icon-draw-search-prd.md) (v1.0 Draft, 2026-12-17)
+- **PRD:** [`../icon-draw-search-prd.md`](../icon-draw-search-prd.md) (v1.2 Disetujui, 2026-12-17)
 
 ## Dokumen
 - [`implementation-plan.md`](./implementation-plan.md) — target implementasi, strategi, milestone, dan definisi selesai MVP.
 - [`tech-stack-and-conventions.md`](./tech-stack-and-conventions.md) — **tech stack lengkap, struktur folder, dan aturan penulisan ketat** (acuan implementasi).
 - [`technical-design.md`](./technical-design.md) — desain teknis awal: arsitektur, model data, pipeline matching, dan struktur proyek.
 - [`additional-requirements.md`](./additional-requirements.md) — tempat mencatat requirement tambahan/perubahan scope setelah PRD (belum diimplementasikan sampai disepakati).
+
+## Panduan per tugas
+
+- [Keputusan D-001–D-013](decisions.md) — default aktif, tindak lanjut implementasi dan pemetaan 24 temuan audit.
+- [Dataset dan lisensi](dataset-and-licensing.md) — pin sumber, verifikasi Lucide, notice dan pembaruan koleksi.
+- [Algoritma matching](matching-algorithm.md) — normalisasi bersama, cosine dan eksperimen.
+- [Pengujian dan benchmark](testing-and-benchmark.md) — kriteria prototipe dan evaluasi wajib sebelum rilis.
+- [UX/UI](ux-ui-specification.md) — wireframe, mode pencarian, pointer, keyboard dan kegagalan.
+- [Keamanan dan privasi](security-and-privacy.md) — batas data, validasi SVG dan pemeriksaan browser.
+- [Deployment](deployment.md) — build bersih, caching, smoke test dan rollback.
 
 ## Status
 - Fase saat ini: **Dokumentasi pra-implementasi**.

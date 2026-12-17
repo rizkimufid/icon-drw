@@ -1,6 +1,6 @@
 # Tech Stack, Struktur Folder, dan Aturan Penulisan
 
-> Status: Draft disepakati untuk perencanaan (2026-12-17)  
+> Status: Disetujui untuk MVP (2026-12-17)
 > Berlaku untuk MVP kecuali ada requirement yang disetujui di `additional-requirements.md`.
 
 Dokumen ini adalah acuan teknis utama untuk implementasi. Jika agent/developer mulai coding, ikuti dokumen ini.
@@ -8,7 +8,7 @@ Dokumen ini adalah acuan teknis utama untuk implementasi. Jika agent/developer m
 ## 1. Ringkasan Keputusan
 
 ### 1.1 Stack Inti (Locked Default)
-- **Runtime dev/build:** Node.js 22 LTS
+- **Runtime dev/build:** Node.js 24 LTS
 - **Package manager:** pnpm
 - **Framework:** SvelteKit + Svelte 5 (runes) + TypeScript
 - **Build/runtime tooling:** Vite (bawaan SvelteKit)
@@ -28,7 +28,7 @@ Dokumen ini adalah acuan teknis utama untuk implementasi. Jika agent/developer m
 ## 2. Tech Stack Lengkap
 
 ### 2.1 Core App
-- Node.js **22 LTS**
+- Node.js **24 LTS**
 - pnpm (lockfile wajib di-commit)
 - SvelteKit
 - Svelte 5 (mode runes)
@@ -75,7 +75,7 @@ Dokumen ini adalah acuan teknis utama untuk implementasi. Jika agent/developer m
 - Husky + lint-staged (disarankan)
 
 ### 2.6 Deploy / CI
-- Static hosting: Cloudflare Pages / Netlify / Vercel static / GitHub Pages
+- Static hosting: Cloudflare Pages
 - CI (disarankan): GitHub Actions
 - Pipeline CI minimum: `pnpm lint` + `pnpm check` + `pnpm test` + `pnpm build`
 
@@ -95,7 +95,7 @@ icon-drw/
 ├── CLAUDE.md
 ├── icon-draw-search-prd.md
 ├── docs/
-│   ├── README.md
+│   ├── README.md                    # indeks seluruh spesifikasi dan keputusan
 │   ├── implementation-plan.md
 │   ├── technical-design.md
 │   ├── tech-stack-and-conventions.md
@@ -108,7 +108,7 @@ icon-drw/
 │   └── lib/
 │       ├── svg/
 │       ├── raster/
-│       ├── signature/
+
 │       └── schema/
 │
 ├── static/
@@ -123,14 +123,15 @@ icon-drw/
 │   │   └── +page.svelte             # Halaman utama MVP
 │   │
 │   ├── lib/
+│   │   ├── core/shape/              # TS murni: normalisasi, signature, cosine, parameter
 │   │   ├── features/                # Domain features (UI + domain logic)
 │   │   │   ├── canvas/
 │   │   │   │   ├── components/      # CanvasBoard.svelte, CanvasToolbar.svelte
-│   │   │   │   ├── lib/             # draw/normalize/signature (pure TS)
+│   │   │   │   ├── lib/             # model stroke dan adaptor raster
 │   │   │   │   ├── types.ts
 │   │   │   │   └── index.ts         # Public API feature
 │   │   │   ├── matching/
-│   │   │   │   ├── lib/             # scorer, ranker, matcher implementation
+│   │   │   │   ├── lib/             # ranker dan matcher memakai core/shape
 │   │   │   │   ├── worker/          # worker entry + message protocol
 │   │   │   │   ├── types.ts
 │   │   │   │   └── index.ts
@@ -183,7 +184,8 @@ icon-drw/
 ### 3.1 Aturan Struktur (Wajib)
 - `src/lib/features/*` berisi domain logic + komponen fitur. `src/lib/shared/*` hanya util/UI generik.
 - `scripts/` **tidak boleh** di-import oleh runtime `src/`.
-- `src/lib/data/` hanya untuk file hasil generate; jangan edit manual kecuali darurat (harus dicatat di docs/commit message).
+- `src/lib/data/` dan `static/icons/` dihasilkan ulang dari pin sumber; jangan edit atau commit hasil generate. Lacak konfigurasi, generator, fixture dan notice sumber sesuai [alur build](deployment.md).
+- `src/lib/core/shape/` dipakai oleh skrip, browser dan worker sesuai [spesifikasi](matching-algorithm.md). Gunakan impor relatif dalam core dan dari skrip Node; jangan tarik DOM, UI atau dependensi Node ke core.
 - Setiap feature punya `index.ts` sebagai public API. Import antar-feature hanya lewat `index.ts`.
 - Hindari "god file" dan folder `utils` tanpa konteks.
 - Logic algoritma (normalisasi/skor/ranking) ditaruh di `.ts` murni agar mudah di-test.
@@ -229,7 +231,7 @@ icon-drw/
 - Semua async operation punya error handling eksplisit (load index, copy, download).
 - Jangan silent catch.
 - Guard clause untuk input invalid/kosong (canvas kosong tidak memicu matching).
-- Debounce trigger matching (default 150–250 ms).
+- Debounce trigger matching (awal 150 ms; ukur terhadap anggaran AR-004).
 
 ### 4.6 Aturan Khusus Proyek (Canvas + Matching)
 - Pipeline normalisasi ikon (build-time) dan input user (runtime) **harus sama** (fungsi/parameter sumber kebenaran tunggal).
@@ -238,7 +240,7 @@ icon-drw/
 - Matching tidak boleh blocking interaksi menggambar.
 - Gunakan Web Worker jika matching melewati budget performa.
 - Ranking deterministik untuk input yang sama.
-- UI menampilkan top-N (minimal 12, default 20) dan tidak merender seluruh dataset.
+- UI menampilkan top-N (minimal 12 bila tersedia, default 20) dan tidak merender seluruh dataset.
 
 ### 4.7 Styling & Aksesibilitas
 - Gunakan Tailwind untuk layout/utilities; pola berulang diekstrak ke komponen shared.
@@ -250,7 +252,7 @@ icon-drw/
 
 ### 4.8 Testing & Quality Gates
 - Unit test wajib untuk: normalisasi signature, scoring/ranking, text filter, util kritikal.
-- Minimal 1 test kontrak matcher/worker (input -> top-N deterministik).
+- Minimal 1 test kontrak matcher/worker (input -> top-N deterministik). Ikuti [matriks QA](testing-and-benchmark.md) untuk uji paritas dan browser nyata.
 - Sebelum merge/selesai: `pnpm lint`, `pnpm check`, `pnpm test`, `pnpm build` lulus.
 - Jangan commit kode yang mematikan lint/test tanpa alasan terdokumentasi.
 
@@ -278,6 +280,7 @@ icon-drw/
 - `icons:verify` — verifikasi lisensi/metadata/hasil generate
 
 ### 5.2 Standar Config
+- Kunci patch Node 24, versi pnpm (`packageManager`) dan major Tailwind kompatibel dengan Vite saat setup. Catat versi dan cara menjalankan proyek di README.
 - Alias `$lib` aktif (default SvelteKit)
 - ESLint error untuk `any`, unused vars, hooks/runes misuse yang relevan, import/order issues
 - Prettier sebagai formatter tunggal

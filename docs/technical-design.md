@@ -1,296 +1,113 @@
-# Desain Teknis Awal (MVP)
+# Desain teknis MVP — Icon Draw Search
 
-> Dasar: [`../icon-draw-search-prd.md`](../icon-draw-search-prd.md)  
-> Terkait: [`./implementation-plan.md`](./implementation-plan.md)  
-> Acuan stack/struktur/aturan coding: [`./tech-stack-and-conventions.md`](./tech-stack-and-conventions.md)  
-> Status: Draft pra-implementasi (2026-12-17)
+Desain pra-implementasi, 2026-12-17. [PRD](../icon-draw-search-prd.md) menentukan perilaku dan [konvensi](tech-stack-and-conventions.md) mengatur struktur. Lihat [keputusan](decisions.md) sebelum mengganti default.
 
-## 1. Tujuan
-Mendefinisikan desain teknis MVP untuk fitur **draw-to-search** yang:
-- cepat dibuat (Opsi A / shape matching),
-- berjalan lokal di browser (privasi),
-- mudah dioptimasi dan dimigrasi ke Opsi B (embedding) tanpa rombak UI.
+## 1. Arsitektur
 
-## 1.1 Stack Teknis (Default Terkunci)
-Stack implementasi default mengikuti `docs/tech-stack-and-conventions.md`:
-- **SvelteKit + Svelte 5 (runes) + TypeScript + pnpm**
-- **Static output** (`@sveltejs/adapter-static`)
-- **Tailwind CSS** + token CSS variable
-- **Web Worker** untuk matching jika diperlukan
-- Script precompute Node/TS (`tsx`, `svgo`, `@resvg/resvg-js`, `zod`)
-
-Dokumen ini fokus pada arsitektur & data flow; detail aturan coding/struktur wajib ada di `tech-stack-and-conventions.md`.
-
-## 2. Keputusan Arsitektur (Awal)
-
-### 2.1 Pendekatan MVP (Dipilih)
-**Opsi A — Client-side shape matching** (PRD §10.1):
-- Precompute representasi ikon saat build.
-- Normalisasi gambar kanvas user dengan pipeline yang sama.
-- Hitung skor kemiripan (cosine/L2) dan tampilkan top-N.
-
-Alasan: cepat, murah, statis, privasi bagus, sesuai target MVP.
-
-### 2.2 Batasan Arsitektur MVP
-- Tidak ada backend wajib.
-- Tidak ada upload gambar user.
-- Tidak ada model ML berat di runtime MVP.
-- Dataset awal dibatasi (target 3k–5k ikon) untuk menjaga performa.
-
-## 3. Arsitektur Sistem (High Level)
+Aplikasi SvelteKit + Svelte 5 runes, TypeScript, Tailwind dan `adapter-static`. Prerender shell; inisialisasi Canvas, clipboard dan worker hanya di browser. Tidak ada backend, model ML runtime atau pengiriman sketsa. Opsi A: fitur bentuk dihitung saat build untuk ikon, saat interaksi untuk sketsa.
 
 ```text
-[Icon Sources (SVG + license)]
-          |
-          | (build-time script)
-          v
-[Precompute Pipeline] ---> [icons.meta.json] + [icons.index.v1.*]
-                                      |
-                                      | (load at runtime)
-                                      v
-[Browser App]
-  - Canvas Input  -> Normalize -> Signature/Vector
-  - Matching Engine (worker optional) -> Top-N icon IDs
-  - Search/Filter -> merged results
-  - Icon Gallery/Detail -> Copy/Download SVG
+SVG + notice → validasi → optimasi → SVG distribusi → resvg ─┐
+                                                              ├→ core/shape → signature
+Stroke logis → adaptor Canvas 2D ──────────────────────────────┘
+
+Build:   signature ikon → indeks + metadata + manifest
+Browser: signature sketsa + indeks terfilter → matcher → ID → grid
+         teks + metadata terfilter ─────────────────────────→ grid
 ```
 
-### 3.1 Komponen Runtime
-- **Canvas Module:** menangkap goresan, undo/clear/brush, export bitmap ternormalisasi.
-- **Matching Module:** menghitung similarity dan ranking.
-- **Icon Data Module:** memuat metadata + index, lookup ikon by id.
-- **Search/Filter Module:** pencarian teks (nama/tag) dan filter set/style.
-- **UI Module:** layout 2 panel, grid hasil, detail ikon, aksi copy/download.
+- `scripts/` menangani I/O, validasi, rasterisasi dan serialisasi. `src/lib/core/shape/` berisi fungsi murni dan parameter [normalisasi dan skor](matching-algorithm.md). Tidak ada salinan kedua fungsi di skrip atau UI.
+- `features/canvas` mengelola stroke dan adaptor raster; `features/matching` mengelola pemuatan indeks, ranking dan worker; `features/search` menangani teks dan filter; `features/icons` menyediakan lookup metadata, grid, detail dan ekspor. Halaman menghubungkan API publik fitur; hindari siklus impor.
+- Objek UI tidak menyimpan seluruh indeks reaktif. Matcher memiliki vektor; UI hanya membutuhkan ID dan skor hasil. Batasi render sesuai [skenario UX](ux-ui-specification.md).
 
-## 4. Model Data
-
-### 4.1 Metadata Ikon (`icons.meta`)
-Sesuai PRD §11.1 (dengan sedikit field operasional):
+## 2. Kontrak data build
 
 ```ts
 type IconMeta = {
-  id: string;          // unik, stabil (contoh: "lucide:home")
-  name: string;        // "home"
-  set: string;         // "lucide"
-  style?: 'outline' | 'filled' | 'mixed' | string;
-  tags: string[];      // ["house", "main"]
-  license: string;     // "MIT"
-  source: string;      // URL sumber/repo
-  svgPath: string;     // path aset SVG di app/build
-  viewBox?: string;    // opsional, berguna untuk render/debug
-};
-```
-
-### 4.2 Index Matching (`icons.index`)
-Sesuai PRD §11.2:
-
-```ts
-type IconIndexEntry = {
-  iconId: string;
-  vector: number[] | Float32Array; // fitur bentuk ternormalisasi
-  width: number;                   // ukuran normalisasi (mis. 24)
-  height: number;                  // ukuran normalisasi (mis. 24)
-  version: string;                 // "shape-v1"
+  id: string; // stabil: set:slug
+  name: string;
+  set: string;
+  style?: 'outline' | 'filled' | 'mixed';
+  tags: string[];
+  licenses: string[]; // ID notice pada sumber terkait
+  source: string; // URL ikon pada revisi terkunci
+  svgPath: string; // relatif terhadap base situs
+  viewBox: string;
 };
 
-type IconIndex = {
-  version: string;                 // versi index/pipeline
-  algo: 'shape-bitmap-cosine-v1';
-  size: number;                    // dimensi sisi (mis. 24)
+type Source = {
+  set: string;
+  repository: string;
+  sourceVersion: string; // SHA penuh
+  notices: Record<string, { identifier: string; text: string }>;
+};
+
+type Dataset = {
+  schemaVersion: number;
+  datasetVersion: string;
   count: number;
-  entries: IconIndexEntry[];       // atau format kolomar/kompak
+};
+
+type Metadata = Dataset & { sources: Source[]; icons: IconMeta[] };
+type IconIndex = Dataset & {
+  version: 'shape-v1'; // algoritma + parameter
+  algo: 'shape-bitmap-cosine-v1';
+  size: 24;
+  entries: { iconId: string; vector: number[] }[];
+};
+
+type Manifest = Dataset & {
+  version: IconIndex['version'];
+  algo: IconIndex['algo'];
+  size: IconIndex['size'];
+  encoding: 'json-float32';
+  sourceVersions: Record<string, string>;
+  sha256: { metadata: string; index: string };
 };
 ```
 
-Catatan: format fisik bisa JSON awal, lalu dioptimasi ke format kompak (typed array/binary) jika ukuran/loading jadi masalah.
+Hasilkan `icons.meta.json`, `icons.index.v1.json` dan `manifest.json` di `src/lib/data/`.
 
-### 4.3 Hasil Pencocokan (Runtime)
+1. Ikuti [impor dan lisensi](dataset-and-licensing.md). Urutkan set dan ikon menurut ID. `datasetVersion` adalah SHA-256 daftar terurut sumber, konfigurasi impor, hash notice dan hash SVG final. Ganti `schemaVersion` jika kontrak berubah, `version` jika algoritma atau parameter berubah. Jangan masukkan timestamp ke data deterministik.
+2. Serialisasi fitur Float32 sebagai array angka JSON, bukan objek typed array. Hash byte UTF-8 kedua file sebelum bundling; `icons:verify` menghitung ulang hash dan membandingkan dengan manifest. Hash ini mendeteksi campuran artefak, bukan bukti keaslian sumber. Distribusikan satu build atomik.
+3. Validasi data tak bertipe pada batas masuk. Tolak ID ganda, referensi notice kosong/tidak dikenal, path di luar aset ikon, versi atau jumlah tidak cocok, ID metadata tanpa pasangan indeks maupun sebaliknya. Validasi vektor sesuai [baseline](matching-algorithm.md) sebelum konversi dan periksa kembali norma setelah konversi. Jangan diam-diam melewati entri rusak.
+4. Muat manifest dan metadata melalui `import()` Vite untuk galeri. Muat indeks terpisah setelah shell interaktif, bukan dalam JS awal. Cocokkan versi, hitungan, sumber dan dimensi saat runtime. Konversikan ke buffer Float32 kontigu sekali di pemilik matcher. Ukur juga memori JSON yang dipertahankan cache modul.
 
-```ts
-type MatchResult = {
-  iconId: string;
-  score: number; // semakin besar = semakin mirip (untuk cosine)
-};
-```
+Untuk 5.000 ikon, fitur mentah memerlukan `5000 × 576 × 4 = 11.520.000` byte Float32, belum termasuk JSON, metadata dan salinan. Ukur transfer terkompresi, waktu parse, memori puncak dan waktu siap. Bandingkan binary jika perlu; kuantisasi Uint8 mengubah paritas dan perlu versi serta evaluasi ulang.
 
-## 5. Pipeline Precompute (Build-time)
-
-### 5.1 Input
-- File SVG dari set ikon terpilih.
-- Metadata sumber (nama, tag, lisensi, source URL).
-
-### 5.2 Langkah
-1. **Import & validasi metadata**
-   - Pastikan `id` unik, lisensi ada, `svgPath` valid.
-2. **Render SVG ke bitmap normalisasi**
-   - Ukuran kanvas kerja: 128x128 (atau 64x64) untuk konsistensi.
-   - Latar putih/transparent dinormalisasi ke representasi biner/grayscale konsisten.
-3. **Normalisasi bentuk**
-   - Crop ke bounding box konten.
-   - Center + padding proporsional.
-   - Scale ke ukuran fitur akhir (mis. 24x24).
-   - (Opsional) penebalan stroke ringan sebelum downscale agar goresan tipis tidak hilang.
-4. **Ekstraksi fitur**
-   - Grayscale matrix 24x24 (576 nilai), normalisasi nilai (0..1).
-   - Simpan sebagai `vector`.
-5. **Tulis output**
-   - `icons.meta.json` (atau chunked).
-   - `icons.index.v1.json` (atau format kompak).
-   - Manifest versi (`version`, jumlah ikon, tanggal generate).
-
-### 5.3 Prinsip Penting
-- Pipeline normalisasi ikon **harus sama** dengan pipeline normalisasi input user.
-- Setiap perubahan algoritma menaikkan `version` (mis. `shape-v1` -> `shape-v2`).
-
-## 6. Pipeline Matching (Runtime)
-
-### 6.1 Input User
-- Stroke dari kanvas (pointer events).
-- Trigger matching saat user berhenti menggambar (debounce 150–250 ms) atau saat stroke selesai.
-
-### 6.2 Langkah
-1. Ambil snapshot kanvas.
-2. Normalisasi (crop, center, pad, scale ke 24x24).
-3. Buat vektor fitur yang sama dengan precompute.
-4. Jika kanvas kosong -> kembalikan state default (tanpa matching).
-5. Hitung skor similarity terhadap seluruh index (atau subset terfilter).
-6. Urutkan desc, ambil top-N (default 20, UI tampilkan 12+).
-7. Render hasil.
-
-### 6.3 Algoritma Skor (MVP)
-Default: **cosine similarity** pada vektor ternormalisasi.
-- Kelebihan: sederhana dan cukup cepat untuk ribuan ikon.
-- Alternatif fallback: L2 distance (dibandingkan saat tuning).
-
-### 6.4 Performa
-- Debounce input.
-- Jalankan matching di **Web Worker** jika main thread mulai berat.
-- Hindari alokasi objek besar per ikon pada hot path.
-- Filter set/style diterapkan sebelum ranking (mengurangi kandidat).
-- Cache hasil untuk signature yang sama (opsional kecil).
-
-## 7. Pencarian Teks & Penggabungan Hasil
-
-### 7.1 Pencarian Teks (MVP)
-- Match sederhana pada `name` dan `tags` (case-insensitive, contains/token sederhana).
-- Dipakai sebagai mode fallback atau filter tambahan.
-
-### 7.2 Strategi Penggabungan (MVP)
-Agar sederhana dan mudah diprediksi:
-- **Mode default:** draw-to-search (ranking by similarity).
-- **Saat ada query teks:** filter hasil kandidat berdasarkan teks, lalu ranking similarity (jika ada gambar) atau ranking teks (jika kanvas kosong).
-- **Filter set/style:** selalu bisa diterapkan.
-
-(Detail final bisa disesuaikan saat implementasi, tapi kontrak UI harus mendukung kombinasi ini.)
-
-## 8. Desain UI (Teknis)
-
-### 8.1 Layout
-- Desktop: 2 panel (kiri canvas, kanan hasil).
-- Mobile: stack vertikal (canvas atas, hasil bawah) sebagai dukungan dasar.
-
-### 8.2 Komponen Utama (Svelte)
-- `CanvasBoard.svelte` (draw area)
-- `CanvasToolbar.svelte` (brush size, undo, clear)
-- `SearchBar.svelte` (teks)
-- `FilterBar.svelte` (set/style)
-- `IconResultsGrid.svelte`
-- `IconCard.svelte` (preview + quick actions)
-- `IconDetailPanel.svelte` / modal
-- `LicenseAttributionSection.svelte` (bisa di halaman utama/footer atau route `/licenses` bila dipisah)
-
-### 8.3 State UI
-- `idle-empty`: kanvas kosong, tampilkan prompt.
-- `matching`: proses ringan/debounce.
-- `results`: hasil top-N tampil.
-- `no-results`: tidak ada hasil setelah filter.
-- `error`: gagal load index / gagal copy / error tak terduga (non-fatal).
-
-## 9. Struktur Proyek yang Disarankan (SvelteKit)
-
-```text
-docs/
-  implementation-plan.md
-  technical-design.md
-  tech-stack-and-conventions.md
-  additional-requirements.md
-scripts/                         # build-time only (Node/TS)
-  import-icons.ts
-  build-icon-index.ts
-  verify-licenses.ts
-  lib/
-src/
-  routes/                        # SvelteKit routes (static)
-    +layout.ts
-    +layout.svelte
-    +page.svelte
-  lib/
-    features/
-      canvas/                    # komponen canvas + normalisasi/signature
-      matching/                  # matcher + worker + scoring/ranking
-      search/                    # text search + filter
-      icons/                     # grid/detail/copy/download
-    shared/                      # komponen/util generik
-    data/                        # generated (meta/index/manifest)
-  app.css
-static/
-  icons/                         # aset SVG statis
-tests/
-  unit/
-  components/
-  fixtures/
-```
-
-Catatan: ini ringkasan. Struktur lengkap + aturan penamaan/import/dependency ada di `docs/tech-stack-and-conventions.md` (sumber aturan teknis yang wajib diikuti).
-
-## 10. Kontrak Modul (Agar Mudah Migrasi ke Opsi B)
+## 3. Matcher dan komunikasi worker
 
 ```ts
+type NormalizedSignature = Float32Array;
+type MatchResult = { iconId: string; score: number };
+type MatchOptions = { limit?: number; allowedIconIds?: string[] };
+
 interface IconMatcher {
   readonly version: string;
   init(): Promise<void>;
   match(input: NormalizedSignature, options?: MatchOptions): Promise<MatchResult[]>;
 }
 
-type MatchOptions = {
-  limit?: number;
-  allowedIconIds?: string[]; // hasil filter teks/set/style
-};
+type RequestMessage =
+  | { type: 'init'; dataset: Dataset; version: string }
+  | { type: 'match'; requestId: number; signature: NormalizedSignature; options: MatchOptions };
+type ResponseMessage =
+  | { type: 'ready'; dataset: Dataset; version: string }
+  | { type: 'result'; requestId: number; results: MatchResult[] }
+  | { type: 'error'; requestId: number | null; code: 'INIT' | 'INDEX' | 'MATCH' };
 ```
 
-Implementasi MVP: `ShapeBitmapMatcher` (Opsi A).  
-Implementasi masa depan: `EmbeddingMatcher` (Opsi B) dengan kontrak yang sama.
+- `ShapeBitmapMatcher` di balik antarmuka ini menjadi baseline. `allowedIconIds` tidak diberikan berarti semua, `[]` berarti tidak ada; teks, set dan gaya menyaring sebelum ranking. Default `limit = 20`. Migrasi embedding pasca-MVP harus meninjau representasi input, bukan mengasumsikan bitmap 24×24 cukup.
+- Gunakan worker bila main thread menghambat gambar atau melewati anggaran. Saat `init`, worker memuat indeks sekali dan memeriksa dataset. Tunggu `ready` yang cocok. Jika indeks belum siap, simpan hanya input terbaru. Jangan kirim ulang seluruh indeks per goresan. Transfer hanya buffer signature yang tidak lagi dibutuhkan pengirim.
+- Naikkan `requestId` monoton **saat input berubah**, sebelum debounce (awal 150 ms). Ini termasuk clear, undo, teks dan filter. Batalkan timer lama, abaikan hasil maupun galat lama. Maksimal satu pencarian aktif dan satu revisi terbaru yang menunggu. Kanvas kosong tidak memicu matcher. Aturan berlaku juga tanpa worker.
+- Saat komponen dilepas, batalkan timer, lepas listener, hentikan worker dan abaikan semua respons sesi lama. Gagal inisialisasi worker: coba matcher lokal hanya bila memenuhi anggaran; bila tidak, pertahankan teks dan galeri. Indeks rusak: jangan coba algoritma lain pada data sama; tampilkan pesan dan opsi muat ulang. Jangan mengirim input ke layanan eksternal.
 
-## 11. Strategi Performa & Pengujian
+## 4. Pencarian dan UI
 
-### 11.1 Performa
-- Ukur waktu: normalisasi input, matching, total end-to-end.
-- Target: p50 < 300 ms setelah berhenti menggambar (dataset MVP).
-- Pantau ukuran index dan waktu load awal.
+`SearchBar` dan `FilterBar` mengatur kandidat. Pangkas spasi dan gunakan huruf kecil untuk pencocokan nama/tag. Tanpa sketsa, prioritas: nama sama persis, awalan nama, substring nama, lalu substring tag. Seri diurutkan menurut nama lalu ID dengan urutan unit kode UTF-16. Dengan sketsa, kirim irisan ID hasil teks dan filter set/gaya sebagai `allowedIconIds` sebelum ranking bentuk. Jangan campur skor teks ke skor bentuk. Jika indeks tidak tersedia, tampilkan hasil teks dengan pesan fallback (AR-003).
 
-### 11.2 Pengujian (Minimum)
-- Unit test: fungsi normalisasi, scoring, ranking, filter teks.
-- Uji manual: 10 sketsa bentuk umum (PRD/plan) dan cek top-12.
-- Smoke test browser: Chrome, Edge, Firefox, Safari (desktop).
-- Verifikasi privasi: tidak ada network request upload gambar saat menggambar/matching.
+`CanvasBoard` dan `CanvasToolbar` mengelola input. `IconGrid`, `IconCard`, `IconDetail` dan bagian atribusi membaca metadata. Pisahkan status sumber (`loading/ready/error`) dari status pencarian (`idle/matching/results/no-results`) dan pesan aksi seperti salin gagal. Lihat [transisi, aksesibilitas dan pemulihan](ux-ui-specification.md) serta [keamanan](security-and-privacy.md).
 
-## 12. Lisensi & Atribusi (Teknis)
-- Simpan lisensi/sumber di metadata per set ikon.
-- Render atribusi di UI (footer/section khusus).
-- Simpan file lisensi/notice sumber di repo saat diperlukan oleh lisensi.
-- Jangan hapus atribusi wajib dari sumber ikon.
+## 5. Bukti dan batasan
 
-## 13. Known Limitations (MVP yang Diterima)
-- Akurasi terbatas untuk gaya gambar yang sangat berbeda dari gaya ikon.
-- Set ikon terbatas (1–2 set).
-- Belum ada personalisasi (favorit/riwayat/akun).
-- Mobile touch dasar (belum optimasi penuh).
-
-## 14. Item Teknis yang Bergantung Requirement Tambahan
-Area yang kemungkinan terdampak saat ada requirement tambahan:
-- **Skema data** (mis. favorit, kategori baru, multi-style).
-- **Pipeline matching** (mis. bobot gabungan teks+gambar, embedding).
-- **UI/layout** (mis. dark mode, share URL, mobile-full).
-- **Build/deploy** (mis. backend/API, analytics, auth).
-
-Semua perubahan harus direfleksikan di dokumen rencana/desain setelah requirement disetujui.
+Ikuti [protokol benchmark](testing-and-benchmark.md) sebelum integrasi penuh dan [alur deploy](deployment.md) sebelum publikasi. Belum ada hasil akurasi atau performa. Baseline tidak menjamin toleransi rotasi, distorsi, atau ketebalan garis. Touch hanya dukungan dasar; riwayat persisten, personalisasi dan akun bukan bagian MVP.

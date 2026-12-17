@@ -18,6 +18,8 @@ Build a web app for an **open-source icon gallery with draw-to-search**:
 5. `docs/technical-design.md` — architecture, data model, matching pipeline
 6. `docs/additional-requirements.md` — new requirements / scope changes (must be updated first when new requirements appear)
 
+For task-specific specs, follow the links in `docs/README.md`. Check `docs/decisions.md` for current defaults and pending decisions; proposals do not override requirements.
+
 If there is a conflict:
 - **New approved requirement** in `docs/additional-requirements.md` (Accepted) overrides older planning details.
 - `docs/tech-stack-and-conventions.md` defines engineering rules/stack unless explicitly superseded.
@@ -28,9 +30,11 @@ If there is a conflict:
 - Output: **static** (`@sveltejs/adapter-static`)
 - Styling: **Tailwind CSS** + CSS tokens
 - Matching: **client-side shape matching (Opsi A)**, local only, Web Worker when needed
-- Initial icon set: **Lucide (MIT)** (Tabler optional later)
+- Initial icon set: **Lucide (ISC; retain MIT notices for listed Feather derivatives)** (Tabler optional later)
 - MVP platform: **desktop-first + basic touch support**
-- MVP dataset target: **3k–5k icons**
+- MVP dataset target: all valid Lucide icons; benchmark capacity at 5k and stress-test at 10k
+- English UI; text filters candidates before shape ranking; undo last 30 actions including clear
+- Node.js 24 LTS, Cloudflare Pages, MIT for application code; see AR-002–009 for release gates
 - MVP excludes: backend/auth/upload, ML embedding runtime, dark mode, shareable URL (unless added as approved requirement)
 
 ## Working Rules for Agents

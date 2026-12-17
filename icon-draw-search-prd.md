@@ -1,9 +1,9 @@
 # PRD: Website Icon Open-Source dengan Fitur Draw-to-Search
 
-- **Versi:** 1.0 (Draft)
+- **Versi:** 1.2
 - **Tanggal:** 2026-12-17
-- **Pemilik produk:** (isi)
-- **Status:** Draft untuk review
+- **Pemilik produk:** User/Owner (nama belum dikonfirmasi)
+- **Status:** Disetujui User/Owner untuk MVP; pra-implementasi
 
 ## 1. Ringkasan
 Produk ini adalah website galeri ikon open-source yang memungkinkan pengguna **menggambar ikon secara manual (mouse/touch)** di kanvas, lalu sistem memberikan **saran ikon yang paling mirip** dari koleksi ikon yang tersedia. Tujuannya membantu pengguna menemukan ikon dengan cepat meskipun tidak tahu nama/keyword yang tepat.
@@ -37,7 +37,7 @@ Produk ini adalah website galeri ikon open-source yang memungkinkan pengguna **m
 
 ### 6.1 MVP (Rilis Awal)
 1. **Galeri ikon open-source**
-   - Menampilkan daftar ikon dari 1–2 set ikon open-source.
+   - Menampilkan daftar ikon dari seluruh Lucide valid.
    - Informasi ikon: nama, set, lisensi, tag (jika ada).
    - Aksi: preview, copy SVG, download SVG.
 
@@ -52,7 +52,7 @@ Produk ini adalah website galeri ikon open-source yang memungkinkan pengguna **m
    - Klik hasil untuk melihat detail & download/copy.
 
 4. **Pencarian teks (pelengkap)**
-   - Cari ikon berdasarkan nama/tag sebagai fallback.
+   - Cari berdasarkan nama/tag, sendiri atau sebagai filter sebelum ranking sketsa.
 
 5. **Filter dasar**
    - Filter berdasarkan set ikon.
@@ -60,7 +60,6 @@ Produk ini adalah website galeri ikon open-source yang memungkinkan pengguna **m
 
 ### 6.2 Fitur Lanjutan (Pasca-MVP)
 - Dukungan lebih banyak set ikon.
-- Mode "draw + text" (gabungkan bentuk dan keyword).
 - Penyesuaian gaya hasil (stroke width, filled/outline).
 - Riwayat gambar/pencarian lokal (localStorage).
 - Favorit/koleksi ikon.
@@ -94,15 +93,15 @@ Produk ini adalah website galeri ikon open-source yang memungkinkan pengguna **m
 ### 8.2 Kanvas Gambar
 - Pengguna dapat menggambar garis di kanvas dengan mouse.
 - Pengguna dapat menghapus seluruh gambar.
-- Pengguna dapat melakukan undo minimal 1 langkah (disarankan multi-step).
-- Pengguna dapat mengubah ukuran kuas.
+- Pengguna dapat melakukan undo hingga 30 aksi terakhir termasuk clear, hanya dalam memori.
+- Pengguna dapat mengubah kuas 1–12 px logis (awal 3 px).
 - Sistem menangkap gambar kanvas sebagai input pencocokan.
 
 ### 8.3 Pencocokan Kemiripan
 - Sistem menghasilkan skor kemiripan antara gambar user dan ikon.
 - Sistem mengurutkan hasil dari skor tertinggi ke terendah.
 - Sistem memperbarui hasil saat gambar berubah (debounce untuk performa).
-- Sistem menampilkan minimal 12 hasil teratas.
+- Sistem menampilkan minimal 12 hasil teratas bila tersedia; jika kurang, tampilkan semua kandidat valid.
 - Sistem menangani kondisi kanvas kosong (tampilkan state default/prompt).
 
 ### 8.4 Pencarian & Filter
@@ -112,10 +111,10 @@ Produk ini adalah website galeri ikon open-source yang memungkinkan pengguna **m
 
 ## 9. Kebutuhan Non-Fungsional
 - **Performa:**
-  - Hasil pencocokan tampil < 300 ms setelah user berhenti menggambar (untuk dataset MVP di perangkat umum).
+  - Hasil tampil dalam p50 < 200 ms dan p95 < 300 ms dari input terakhir sampai frame hasil, termasuk debounce, pada desktop acuan dengan dataset MVP.
   - Interaksi gambar terasa responsif (tanpa lag nyata).
 - **Skalabilitas:**
-  - MVP mendukung ribuan ikon (target awal 2k–10k ikon).
+  - Seluruh Lucide valid untuk rilis. Uji kapasitas 5.000 ikon dan stress test 10.000 ikon secara terpisah.
 - **Aksesibilitas:**
   - Kontrol kanvas dapat diakses keyboard (clear/undo).
   - Kontras UI memadai dan label tombol jelas.
@@ -137,7 +136,7 @@ Produk ini adalah website galeri ikon open-source yang memungkinkan pengguna **m
   - Buat fitur sederhana (mis. downscale 24x24 grayscale atau signature bentuk).
 - Saat user menggambar:
   - Normalisasi gambar kanvas dengan pipeline yang sama.
-  - Hitung kemiripan (mis. cosine distance / L2).
+  - Hitung cosine similarity sebagai baseline.
   - Urutkan dan tampilkan top-N.
 - **Kelebihan:** cepat dibuat, murah, privasi bagus, mudah di-host statis.
 - **Kekurangan:** akurasi terbatas pada kemiripan bentuk visual sederhana.
@@ -163,7 +162,7 @@ Contoh field:
 - `set` (string, contoh: "lucide")
 - `style` (string, contoh: "outline"/"filled")
 - `tags` (array string)
-- `license` (string, contoh: "MIT")
+- `licenses` (daftar ID lisensi yang berlaku, dengan referensi notice sumber)
 - `source` (string/url)
 - `svgPath` (string/path file)
 
@@ -179,23 +178,19 @@ Contoh field:
 - Sertakan halaman/section "Licenses & Attribution" di website.
 - Jangan menghapus atribusi yang diwajibkan oleh lisensi sumber.
 
-**Contoh set ikon kandidat (verifikasi lisensi saat integrasi):**
-- Lucide (MIT)
-- Tabler Icons (MIT)
-- Phosphor Icons (MIT)
-- Heroicons (MIT)
-- Remix Icon (Apache-2.0)
+**Set awal:** Lucide (ISC serta MIT untuk turunan Feather yang tercantum). Verifikasi [sumber dan notice](docs/dataset-and-licensing.md) setiap impor. Tabler, Phosphor, Heroicons dan Remix Icon hanya kandidat; verifikasi lisensi versi yang dipilih sebelum integrasi.
 
 ## 13. UX/UI (Kebutuhan Minimum)
 - Layout 2 panel (desktop):
   - Kiri: kanvas gambar + kontrol.
   - Kanan/bawah: hasil ikon mirip.
 - Grid ikon responsif.
-- State kosong: "Gambar bentuk ikon untuk mulai mencari".
+- Bahasa UI: Inggris. State kosong: "Draw an icon to search".
 - State loading/proses ringan (indikator halus).
 - Aksi cepat pada kartu ikon: copy SVG, download.
 
 ## 14. Metrik Keberhasilan
+Gunakan sesi uji berizin dan pengukuran lokal, bukan pelacakan produksi. Jangan mengekstrapolasi hasil sesi internal sebagai statistik semua pengunjung.
 - **Activation:** % pengunjung yang mencoba fitur gambar.
 - **Search success:** % sesi gambar yang menghasilkan klik ikon.
 - **Time-to-find:** waktu rata-rata dari mulai gambar sampai copy/download.
@@ -214,7 +209,7 @@ Contoh field:
 
 ## 16. Milestone Usulan
 1. **Minggu 1 — Discovery & Setup**
-   - Finalisasi scope MVP, pilih 1–2 set ikon, siapkan struktur repo.
+   - Siapkan struktur repo dan kunci revisi Lucide.
 2. **Minggu 2 — Data & Matching Dasar**
    - Import ikon + metadata lisensi, precompute fitur, fungsi matching dasar.
 3. **Minggu 3 — UI & Integrasi**
@@ -223,16 +218,23 @@ Contoh field:
    - Optimasi performa/akurasi, QA browser, dokumentasi lisensi, rilis MVP.
 
 ## 17. Kriteria Penerimaan MVP (Acceptance Criteria)
-- Pengguna dapat menggambar di kanvas dan menghapus/undo gambar.
-- Sistem menampilkan daftar ikon mirip berdasarkan gambar user.
-- Pengguna dapat membuka detail ikon dan melihat lisensi/sumbernya.
-- Pengguna dapat copy SVG dan download SVG dari ikon yang dipilih.
-- Pencocokan berjalan lokal di browser (tanpa upload gambar) untuk MVP.
-- Website memuat dan dapat digunakan di browser desktop modern.
+Gunakan [skenario UI](docs/ux-ui-specification.md) dan [protokol QA](docs/testing-and-benchmark.md). Catat hasil per ID, termasuk kegagalan.
 
-## 18. Pertanyaan Terbuka (Perlu Keputusan)
-- Stack frontend yang dipakai? (mis. Next.js / Vite + React / lainnya)
-- Set ikon awal mana yang diprioritaskan?
-- Apakah MVP harus mendukung mobile touch penuh atau desktop-first dulu?
-- Apakah hasil pencarian perlu bisa dibagikan lewat URL?
-- Perlu dukungan dark mode sejak MVP?
+| ID | Bukti penerimaan |
+|---|---|
+| FR-001 | Galeri responsif dapat dijelajahi dengan kanvas kosong. Jumlah ikon valid sesuai keputusan D-006. |
+| FR-002 / FR-003 | Mouse dan sentuhan dasar menghasilkan stroke; resize tidak menghapus gambar. |
+| FR-004 / FR-005 | Clear mengosongkan kanvas; undo memulihkan keadaan sebelum tiap aksi, termasuk clear, hingga 30 aksi. Abaikan hasil pencarian kedaluwarsa. |
+| FR-006 | Mengubah ukuran kuas memengaruhi stroke baru. |
+| FR-007 | Gambar memperbarui ranking secara lokal. Default 20, minimal 12 jika tersedia. Pada bagian uji terkunci AR-004, Hit@1/5/12/20 minimal 40/65/80/90%. |
+| FR-008 / FR-009 | Nama/tag dan set menyaring kandidat sebelum ranking sketsa. Teks dan sketsa juga berfungsi sendiri. Tampilkan status tanpa hasil jika kosong. |
+| FR-010 | Detail menampilkan preview, nama, set, tag bila ada, sumber dan lisensi. |
+| FR-011 / FR-012 | Salin dan unduh menghasilkan SVG valid yang sama beserta notice. Kegagalan tidak menghilangkan hasil. |
+| FR-013 | Bagian atribusi menampilkan teks lisensi dan sumber yang sesuai versi impor. |
+| NFR-001 | Verifikasi jaringan: sketsa, koordinat dan vektor tidak dikirim ke luar browser. |
+| NFR-002 | Target latensi §9 tercapai, gambar tetap responsif dan indeks gagal tidak mematikan pencarian teks. |
+| NFR-003 | Smoke test desktop §9 dan touch dasar lulus. Clear, undo, kuas dan aksi hasil dapat digunakan dengan keyboard; label, fokus dan kontras diperiksa. |
+
+## 18. Keputusan dan riwayat
+- 1.0: draft awal. 1.1 (2026-12-17): koreksi lisensi, sinkronisasi AR-001 dan kriteria penerimaan. Saat itu usulan audit masih menunggu persetujuan.
+- Lihat [register keputusan](docs/decisions.md) dan [AR-002–009](docs/additional-requirements.md) untuk persetujuan 1.2 (2026-12-17): seluruh delapan rekomendasi diterima.
