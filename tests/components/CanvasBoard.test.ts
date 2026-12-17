@@ -115,6 +115,13 @@ describe('drawing history and CanvasBoard', () => {
     expect(clearBtn.disabled).toBe(false);
     expect(onchange.mock.calls.some(([sig]) => sig instanceof Float32Array)).toBe(true);
 
+    // Starting a second stroke should not emit null and wipe out existing results mid-stroke.
+    const callsBeforeSecondStroke = onchange.mock.calls.length;
+    await fireEvent(canvas, pointerEvent('pointerdown', 100, 40));
+    expect(onchange.mock.calls.length).toBe(callsBeforeSecondStroke);
+    await fireEvent(canvas, pointerEvent('pointerup', 120, 80));
+    expect(onchange.mock.calls.at(-1)?.[0]).toBeInstanceOf(Float32Array);
+
     await fireEvent.click(clearBtn);
     expect(clearBtn.disabled).toBe(true);
     expect(undoBtn.disabled).toBe(false);

@@ -50,8 +50,8 @@ type Dataset = {
 
 type Metadata = Dataset & { sources: Source[]; icons: IconMeta[] };
 type IconIndex = Dataset & {
-  version: 'shape-v2'; // algoritma + parameter
-  algo: 'shape-blur-hog-cosine-v2';
+  version: 'shape-v3'; // algoritma + parameter
+  algo: 'shape-multifeature-v3';
   size: 24;
   entries: { iconId: string; vector: number[] }[];
 };
@@ -66,7 +66,7 @@ type Manifest = Dataset & {
 };
 ```
 
-Hasilkan `icons.meta.json`, `icons.index.v2.json` dan `manifest.json` di `src/lib/data/`.
+Hasilkan `icons.meta.json`, `icons.index.v3.json` dan `manifest.json` di `src/lib/data/`.
 
 1. Ikuti [impor dan lisensi](dataset-and-licensing.md). Urutkan set dan ikon menurut ID. `datasetVersion` adalah SHA-256 daftar terurut sumber, konfigurasi impor, hash notice dan hash SVG final. Ganti `schemaVersion` jika kontrak berubah, `version` jika algoritma atau parameter berubah. Jangan masukkan timestamp ke data deterministik.
 2. Serialisasi fitur Float32 sebagai array angka JSON, bukan objek typed array. Hash byte UTF-8 kedua file sebelum bundling; `icons:verify` menghitung ulang hash dan membandingkan dengan manifest. Hash ini mendeteksi campuran artefak, bukan bukti keaslian sumber. Distribusikan satu build atomik.

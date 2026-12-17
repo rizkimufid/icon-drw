@@ -63,8 +63,8 @@
     segments = [];
     outside = false;
     width = brush;
-    // Invalidate previous ranks immediately, before this stroke is committed.
-    onchange(null);
+    // Keep committed sketch results visible between strokes; clear only if canvas is empty.
+    if (!history.drawing().strokes.length) onchange(null);
     point(event);
     redraw();
   }

@@ -127,5 +127,15 @@ describe('shapeFeatures and drawn-letter regression', () => {
     );
     const resH = await matcher.match(drawnH);
     expect(resH[0]?.iconId).toBe('lucide:letter-h');
+
+    const tiltedA = Float32Array.from(
+      renderSvgSignature(
+        canvasSvg(
+          '<g transform="rotate(12 160 160)"><path d="M90 250 L160 75 L230 250 M115 185 L205 185"/></g>',
+        ),
+      ),
+    );
+    const resTiltedA = await matcher.match(tiltedA);
+    expect(resTiltedA[0]?.iconId).toBe('lucide:letter-a');
   });
 });

@@ -4,7 +4,7 @@ declare module '$lib/data/icons.meta.json' {
   export default metadata;
 }
 
-declare module '$lib/data/icons.index.v2.json' {
+declare module '$lib/data/icons.index.v3.json' {
   const index: unknown;
   export default index;
 }
