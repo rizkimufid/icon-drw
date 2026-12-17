@@ -3,6 +3,8 @@ import { readFile, stat } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { SHAPE_ALGORITHM } from '../src/lib/core/shape/constants';
+
 const MAX_PRELOAD_CHUNK_BYTES = 200 * 1024;
 
 async function main(): Promise<void> {
@@ -19,10 +21,7 @@ async function main(): Promise<void> {
   assert.ok(indexHtml.includes('id="licenses"'), 'build/index.html must include #licenses anchor');
   assert.ok(licensesHtml.includes('Licenses'), 'build/licenses.html must render Licenses heading');
   assert.ok(prototypeHtml.includes('Sketch an icon'), 'build/prototype.html must render prototype');
-  assert.ok(
-    !indexHtml.includes('shape-bitmap-cosine-v1'),
-    'Initial HTML must not embed the shape index',
-  );
+  assert.ok(!indexHtml.includes(SHAPE_ALGORITHM), 'Initial HTML must not embed the shape index');
 
   assert.ok(
     headers.includes('/_app/immutable/*'),

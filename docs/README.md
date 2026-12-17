@@ -28,7 +28,7 @@ Sebelum bekerja/implementasi, agent harus mengikuti:
 
 ## Status
 - Fase saat ini: **M4 — siap pratinjau rilis (tuning eksperimen, optimasi header/lazy-load, dan verifikasi build statis selesai)**.
-- Pipeline `icons:import`, `icons:index`, `icons:verify`, `icons:benchmark`, `icons:experiment`, dan `build:verify` tersedia untuk 2.199 ikon Lucide valid beserta notice ISC/MIT dan indeks `shape-v1`.
+- Pipeline `icons:import`, `icons:index`, `icons:verify`, `icons:benchmark`, `icons:experiment`, dan `build:verify` tersedia untuk 2.199 ikon Lucide valid beserta notice ISC/MIT dan indeks `shape-v2` (`shape-blur-hog-cosine-v2`).
 - Halaman utama `/` menyediakan ruang kerja 2 panel (kanvas 1–12 px dengan undo 30 aksi termasuk clear, pencarian teks, filter set/gaya, galeri paginasi 40 ikon, modal detail aksesibel, salin/unduh SVG bernotice, dan atribusi lisensi), ditambah rute `/licenses`, `/prototype`, dan `static/_headers` untuk Cloudflare Pages.
 - Batasan yang masih menunggu eksekusi eksternal sebelum promosi publik: evaluasi manusia 300 sketsa AR-004, QA manual lintas browser (Chrome/Edge/Firefox/Safari + perangkat sentuh nyata), dan unggah/verifikasi preview Cloudflare Pages.
 - Stack implementasi: **SvelteKit + Svelte 5 + TypeScript + pnpm (static)**.

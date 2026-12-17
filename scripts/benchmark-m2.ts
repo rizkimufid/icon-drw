@@ -5,7 +5,12 @@ import { gzipSync } from 'node:zlib';
 
 import { Resvg } from '@resvg/resvg-js';
 
-import { RASTER_SIZE, SIGNATURE_LENGTH } from '../src/lib/core/shape/constants';
+import {
+  RASTER_SIZE,
+  SHAPE_ALGORITHM,
+  SHAPE_VERSION,
+  SIGNATURE_LENGTH,
+} from '../src/lib/core/shape/constants';
 import { normalizeRgba } from '../src/lib/core/shape/normalizeRgba';
 import { ShapeBitmapMatcher } from '../src/lib/features/matching/lib/shapeBitmapMatcher';
 import { parseDataset } from '../src/lib/features/matching/lib/validateDataset';
@@ -105,8 +110,8 @@ function makeSyntheticIndex(count: number, seed: number): IconIndex {
     schemaVersion: 1,
     datasetVersion: '0'.repeat(64),
     count,
-    version: 'shape-v1',
-    algo: 'shape-bitmap-cosine-v1',
+    version: SHAPE_VERSION,
+    algo: SHAPE_ALGORITHM,
     size: 24,
     entries,
   };
@@ -118,7 +123,7 @@ async function main(): Promise<void> {
 
   const [metaBytes, indexBytes, manifestBytes] = await Promise.all([
     readFile(resolve(dataDir, 'icons.meta.json')),
-    readFile(resolve(dataDir, 'icons.index.v1.json')),
+    readFile(resolve(dataDir, 'icons.index.v2.json')),
     readFile(resolve(dataDir, 'manifest.json')),
   ]);
   const gzipBytes = gzipSync(indexBytes);

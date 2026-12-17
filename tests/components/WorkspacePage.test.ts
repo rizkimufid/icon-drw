@@ -2,6 +2,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { SHAPE_ALGORITHM, SHAPE_VERSION } from '../../src/lib/core/shape/constants';
+
 const HASH = 'a'.repeat(64);
 const SHA = 'b'.repeat(40);
 
@@ -38,8 +40,8 @@ const MOCK_MANIFEST = {
   schemaVersion: 1,
   datasetVersion: HASH,
   count: MOCK_ICONS.length,
-  version: 'shape-v1',
-  algo: 'shape-bitmap-cosine-v1',
+  version: SHAPE_VERSION,
+  algo: SHAPE_ALGORITHM,
   size: 24,
   encoding: 'json-float32',
   sourceVersions: { lucide: SHA },

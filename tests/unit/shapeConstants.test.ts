@@ -10,10 +10,10 @@ import {
   SIGNATURE_SIZE,
 } from '$lib/core/shape/constants';
 
-describe('shape-v1 baseline parameters', () => {
+describe('shape-v2 parameters', () => {
   it('pins the documented algorithm and raster size', () => {
-    expect(SHAPE_VERSION).toBe('shape-v1');
-    expect(SHAPE_ALGORITHM).toBe('shape-bitmap-cosine-v1');
+    expect(SHAPE_VERSION).toBe('shape-v2');
+    expect(SHAPE_ALGORITHM).toBe('shape-blur-hog-cosine-v2');
     expect(RASTER_SIZE).toBe(128);
   });
 

@@ -6,7 +6,7 @@ const handle = createWorkerHandler({
   async load() {
     const [metadata, index, manifest] = await Promise.all([
       import('$lib/data/icons.meta.json'),
-      import('$lib/data/icons.index.v1.json'),
+      import('$lib/data/icons.index.v2.json'),
       import('$lib/data/manifest.json'),
     ]);
     const dataset = parseDataset(metadata.default, index.default, manifest.default);

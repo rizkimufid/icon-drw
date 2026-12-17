@@ -96,7 +96,7 @@ async function main(): Promise<void> {
 
   parseDataset(metadata, index, manifest);
 
-  await writeFile(resolve(dataDir, 'icons.index.v1.json'), indexBytes);
+  await writeFile(resolve(dataDir, 'icons.index.v2.json'), indexBytes);
   await writeFile(
     resolve(dataDir, 'manifest.json'),
     `${JSON.stringify(manifest, null, 2)}\n`,

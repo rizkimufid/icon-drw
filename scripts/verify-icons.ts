@@ -17,7 +17,7 @@ async function main(): Promise<void> {
 
   const [metaBytes, indexBytes, manifestBytes] = await Promise.all([
     readFile(resolve(dataDir, 'icons.meta.json')),
-    readFile(resolve(dataDir, 'icons.index.v1.json')),
+    readFile(resolve(dataDir, 'icons.index.v2.json')),
     readFile(resolve(dataDir, 'manifest.json')),
   ]);
 
