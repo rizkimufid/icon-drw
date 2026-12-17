@@ -39,7 +39,7 @@
 <div
   role="group"
   aria-label="Color theme"
-  class="inline-flex items-center rounded-xl border border-line bg-surface-subtle p-1 shadow-xs"
+  class="inline-flex h-10 items-center gap-0.5 rounded-xl border border-line bg-surface-subtle p-1 shadow-xs"
 >
   {#each OPTIONS as option (option.value)}
     {@const isActive = preference === option.value}
@@ -49,7 +49,7 @@
       aria-label={`${option.label} theme`}
       title={`${option.label} theme`}
       class={cn(
-        'inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition',
+        'inline-flex h-full w-8 items-center justify-center rounded-lg transition',
         isActive ? 'bg-surface text-ink shadow-xs' : 'text-muted hover:text-ink',
       )}
       onclick={() => selectTheme(option.value)}
@@ -104,7 +104,6 @@
           <path d="M12 17v4" />
         </svg>
       {/if}
-      <span class="hidden sm:inline">{option.label}</span>
     </button>
   {/each}
 </div>

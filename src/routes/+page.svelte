@@ -22,6 +22,7 @@
     type MatchResult,
   } from '$lib/features/matching';
   import { FilterBar, searchIcons, SearchBar } from '$lib/features/search';
+  import AppFooter from '$lib/shared/components/AppFooter.svelte';
   import AppHeader from '$lib/shared/components/AppHeader.svelte';
 
   const GALLERY_PAGE_SIZE = 40;
@@ -309,6 +310,11 @@
     name="description"
     content="Search open-source Lucide icons by drawing a shape on the canvas or filtering by keyword. All sketch matching runs locally in your browser."
   />
+  <meta property="og:title" content="Icon Draw Search — Draw to Search Open-Source Icons" />
+  <meta
+    property="og:description"
+    content="Sketch an icon shape on the canvas or filter by keyword. 100% client-side matching across 2,199+ Lucide icons with zero uploads."
+  />
 </svelte:head>
 
 <AppHeader {...manifest ? { badge: `${manifest.count} Lucide icons` } : {}}>
@@ -526,6 +532,8 @@
     />
   </main>
 </div>
+
+<AppFooter />
 
 <IconDetailModal
   icon={selectedIcon}

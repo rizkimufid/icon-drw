@@ -186,5 +186,17 @@ describe('MVP workspace page', () => {
     expect(screen.getByRole('button', { name: 'Show pad' }).getAttribute('aria-expanded')).toBe(
       'false',
     );
+
+    const starLink = screen.getByRole('link', { name: 'Star Icon Draw Search on GitHub' });
+    expect(starLink.getAttribute('href')).toBe('https://github.com/rizkimufid/icon-drw');
+    expect(starLink.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(starLink.getAttribute('referrerpolicy')).toBe('no-referrer');
+
+    expect(screen.getByRole('contentinfo')).toBeTruthy();
+    expect(screen.getByRole('link', { name: '@rizkimufid' }).getAttribute('href')).toBe(
+      'https://github.com/rizkimufid',
+    );
+    expect(screen.getByRole('link', { name: 'GitHub Repository' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Issues & Feedback' })).toBeTruthy();
   });
 });

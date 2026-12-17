@@ -3,6 +3,7 @@
   import { onMount } from 'svelte';
   import { LicensesSection, type Metadata } from '$lib/features/icons';
   import { parseMetadata } from '$lib/features/matching';
+  import AppFooter from '$lib/shared/components/AppFooter.svelte';
   import AppHeader from '$lib/shared/components/AppHeader.svelte';
 
   let metadata = $state<Metadata | null>(null);
@@ -36,7 +37,7 @@
   {#snippet nav()}
     <a
       href={resolve('/')}
-      class="inline-flex min-h-9 items-center rounded-lg px-2.5 text-sm font-medium text-accent transition hover:bg-accent-soft"
+      class="inline-flex h-10 items-center rounded-lg px-2.5 text-sm font-medium text-accent transition hover:bg-accent-soft"
     >
       Back to icon search
     </a>
@@ -98,3 +99,5 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     {/if}
   </main>
 </div>
+
+<AppFooter />

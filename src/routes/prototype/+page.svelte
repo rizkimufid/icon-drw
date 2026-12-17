@@ -10,6 +10,7 @@
     type MatchResult,
   } from '$lib/features/matching';
   import { searchIcons } from '$lib/features/search';
+  import AppFooter from '$lib/shared/components/AppFooter.svelte';
   import AppHeader from '$lib/shared/components/AppHeader.svelte';
   import { createPrototypeSession } from '../prototypeSession';
 
@@ -173,7 +174,7 @@
     {/if}
     <a
       href={resolve('/')}
-      class="inline-flex min-h-9 items-center rounded-lg px-2.5 text-sm font-medium text-accent transition hover:bg-accent-soft"
+      class="inline-flex h-10 items-center rounded-lg px-2.5 text-sm font-medium text-accent transition hover:bg-accent-soft"
     >
       Main app
     </a>
@@ -255,3 +256,5 @@
     </section>
   </main>
 </div>
+
+<AppFooter />

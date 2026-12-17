@@ -1,9 +1,29 @@
 {
   "name": "icon-draw-search",
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "description": "Open-source icon gallery with 100% client-side draw-to-search shape matching.",
   "private": true,
   "type": "module",
   "license": "MIT",
+  "author": "rizkimufid <https://github.com/rizkimufid>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rizkimufid/icon-drw.git"
+  },
+  "homepage": "https://rizkimufid.github.io/icon-drw/",
+  "bugs": {
+    "url": "https://github.com/rizkimufid/icon-drw/issues"
+  },
+  "keywords": [
+    "icons",
+    "lucide",
+    "draw-to-search",
+    "sketch-search",
+    "svg",
+    "sveltekit",
+    "svelte",
+    "shape-matching"
+  ],
   "engines": {
     "node": ">=24.24.0 <25"
   },

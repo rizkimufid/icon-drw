@@ -163,3 +163,29 @@ Gunakan GitHub Pages saja untuk hosting situs statis dan deployment otomatis dar
 - Disetujui oleh: User/Owner (chat)
 - Tanggal keputusan: 2026-12-17
 - Tindak lanjut: Perbarui keputusan D-012, workflow deploy, konfigurasi base path dan panduan deployment.
+
+### AR-012 — Identitas open-source di web app, kredit pembuat, dan kelengkapan repo publik
+- Tanggal: 2026-12-17
+- Pemohon: User/Owner
+- Status: Accepted
+- Prioritas: P1
+- Fase target: M4
+
+**Deskripsi**
+Melengkapi antarmuka website dan repositori dengan identitas proyek open-source: tombol **Star on GitHub** di header (sejajar `h-10` dengan toggle tema), footer proyek dengan kredit `@rizkimufid`, metadata Open Graph dan `package.json`, pembaruan `README.md` publik, `CONTRIBUTING.md`, serta template issue dan pull request GitHub.
+
+**Alasan / Nilai**
+- Memudahkan pengunjung memberi star, meninjau kode sumber, dan melaporkan isu.
+- Menjaga tampilan header proporsional dan menampilkan kredit pembuat proyek secara jelas.
+
+**Dampak**
+- Scope/UX: Menambah tautan eksternal statis ke GitHub (`rel="noopener noreferrer" referrerpolicy="no-referrer"`) dan footer global; nol request API eksternal saat runtime.
+- Data/schema: Tidak ada perubahan.
+- Matching/algoritma: Tidak ada perubahan.
+- Performa & Privasi: Nol telemetri/request pihak ketiga di browser sesuai `docs/security-and-privacy.md`.
+- Hosting: Tetap mengikuti GitHub Pages (`AR-011`).
+
+**Keputusan**
+- Disetujui oleh: User/Owner (chat)
+- Tanggal keputusan: 2026-12-17
+- Tindak lanjut: Terapkan di `AppHeader`, `ThemeToggle`, `AppFooter`, `projectLinks`, `README.md`, `CONTRIBUTING.md`, dan template `.github/`.
