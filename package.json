@@ -10,6 +10,7 @@
   "packageManager": "pnpm@10.34.10",
   "scripts": {
     "dev": "vite dev",
+    "prebuild": "node --import tsx scripts/prepare-build.ts",
     "build": "vite build",
     "preview": "vite preview",
     "prepare": "svelte-kit sync",

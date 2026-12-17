@@ -3,7 +3,7 @@
 - **Versi:** 1.2
 - **Tanggal:** 2026-12-17
 - **Pemilik produk:** User/Owner (nama belum dikonfirmasi)
-- **Status:** Disetujui User/Owner untuk MVP; pra-implementasi
+- **Status:** Disetujui User/Owner untuk MVP; implementasi M4 dan validasi pra-rilis berlangsung
 
 ## 1. Ringkasan
 Produk ini adalah website galeri ikon open-source yang memungkinkan pengguna **menggambar ikon secara manual (mouse/touch)** di kanvas, lalu sistem memberikan **saran ikon yang paling mirip** dari koleksi ikon yang tersedia. Tujuannya membantu pengguna menemukan ikon dengan cepat meskipun tidak tahu nama/keyword yang tepat.

@@ -315,13 +315,13 @@
   {#snippet nav()}
     <a
       href="#licenses"
-      class="inline-flex min-h-9 items-center rounded-lg px-2.5 text-sm font-medium text-muted transition hover:bg-surface-subtle hover:text-ink"
+      class="inline-flex min-h-10 items-center rounded-lg px-2.5 text-sm font-medium text-muted transition hover:bg-surface-subtle hover:text-ink"
     >
       Attribution
     </a>
     <a
       href={resolve('/licenses')}
-      class="inline-flex min-h-9 items-center rounded-lg px-2.5 text-sm font-medium text-accent transition hover:bg-accent-soft"
+      class="inline-flex min-h-10 items-center rounded-lg px-2.5 text-sm font-medium text-accent transition hover:bg-accent-soft"
     >
       Licenses
     </a>
@@ -351,7 +351,7 @@
           </div>
           <button
             type="button"
-            class="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg border border-line bg-surface-subtle px-2.5 text-xs font-medium text-ink transition hover:bg-page md:hidden"
+            class="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-lg border border-line bg-surface-subtle px-2.5 text-xs font-medium text-ink transition hover:bg-page md:hidden"
             aria-expanded={isMobileCanvasExpanded}
             aria-controls="canvas-workspace-body"
             onclick={() => (isMobileCanvasExpanded = !isMobileCanvasExpanded)}
@@ -406,7 +406,7 @@
           {#if metadataState === 'error'}
             <button
               type="button"
-              class="min-h-9 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-accent transition hover:bg-surface-subtle"
+              class="min-h-10 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-accent transition hover:bg-surface-subtle"
               onclick={() => void loadCollection()}
             >
               Retry loading icons
@@ -414,7 +414,7 @@
           {:else if indexState === 'error' && metadata}
             <button
               type="button"
-              class="min-h-9 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-accent transition hover:bg-surface-subtle"
+              class="min-h-10 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-accent transition hover:bg-surface-subtle"
               onclick={() => metadata && startMatchingWorker(metadata)}
             >
               Reload index
@@ -445,7 +445,7 @@
               {#if actionStatus.fallbackIcon}
                 <button
                   type="button"
-                  class="min-h-9 rounded-lg border border-line bg-surface px-3 py-1 text-xs font-medium text-accent transition hover:bg-surface-subtle"
+                  class="min-h-10 rounded-lg border border-line bg-surface px-3 py-1 text-xs font-medium text-accent transition hover:bg-surface-subtle"
                   onclick={() =>
                     actionStatus?.fallbackIcon &&
                     void handleDownload(actionStatus.fallbackIcon, actionStatus.fallbackSvg)}
@@ -455,7 +455,7 @@
               {:else if actionStatus.retryAction}
                 <button
                   type="button"
-                  class="min-h-9 rounded-lg border border-line bg-surface px-3 py-1 text-xs font-medium text-accent transition hover:bg-surface-subtle"
+                  class="min-h-10 rounded-lg border border-line bg-surface px-3 py-1 text-xs font-medium text-accent transition hover:bg-surface-subtle"
                   onclick={() => {
                     const retry = actionStatus?.retryAction;
                     if (!retry) return;
@@ -468,7 +468,7 @@
               {/if}
               <button
                 type="button"
-                class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg text-xs text-muted transition hover:bg-surface-subtle hover:text-ink"
+                class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg text-xs text-muted transition hover:bg-surface-subtle hover:text-ink"
                 aria-label="Dismiss notification"
                 onclick={() => (actionStatus = null)}
               >

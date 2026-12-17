@@ -27,12 +27,12 @@ Sebelum bekerja/implementasi, agent harus mengikuti:
 - [Deployment](deployment.md) — build bersih, caching, smoke test dan rollback.
 
 ## Status
-- Fase saat ini: **M4 — siap pratinjau rilis (tuning eksperimen, optimasi header/lazy-load, dan verifikasi build statis selesai)**.
+- Fase saat ini: **M4 — implementasi lokal siap pratinjau; audit UX AR-010 dan validasi pra-rilis masih berjalan**.
 - Pipeline `icons:import`, `icons:index`, `icons:verify`, `icons:benchmark`, `icons:experiment`, dan `build:verify` tersedia untuk 2.199 ikon Lucide valid beserta notice ISC/MIT dan indeks `shape-v3` (`shape-multifeature-v3`).
 - Halaman utama `/` menyediakan ruang kerja 2 panel (kanvas 1–12 px dengan undo 30 aksi termasuk clear, pencarian teks, filter set/gaya, galeri paginasi 40 ikon, modal detail aksesibel, salin/unduh SVG bernotice, dan atribusi lisensi), ditambah rute `/licenses`, `/prototype`, dan `static/_headers` untuk Cloudflare Pages.
-- Batasan yang masih menunggu eksekusi eksternal sebelum promosi publik: evaluasi manusia 300 sketsa AR-004, QA manual lintas browser (Chrome/Edge/Firefox/Safari + perangkat sentuh nyata), dan unggah/verifikasi preview Cloudflare Pages.
+- Pekerjaan tersisa sebelum promosi publik: selesaikan audit UX AR-010; evaluasi manusia 300 sketsa AR-004; QA lintas browser (Chrome/Edge/Firefox/Safari) dan perangkat sentuh nyata; serta unggah/verifikasi preview Cloudflare Pages.
 - Stack implementasi: **SvelteKit + Svelte 5 + TypeScript + pnpm (static)**.
-- Requirement tambahan akan dicatat di `additional-requirements.md` sebelum masuk ke rencana implementasi.
+- Requirement tambahan dicatat di `additional-requirements.md`; requirement berstatus Accepted harus diselaraskan dengan rencana dan implementasi.
 
 ## Cara Pakai Dokumen Ini
 1. Baca PRD untuk konteks produk.

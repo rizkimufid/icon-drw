@@ -1,7 +1,12 @@
 # Rencana Implementasi (MVP)
 
 > Dasar: [`../icon-draw-search-prd.md`](../icon-draw-search-prd.md)  
-> Status: M4 persiapan rilis selesai secara lokal (2026-12-17). Menunggu evaluasi manusia AR-004 (300 sketsa berizin), QA lintas browser desktop/sentuh nyata, dan Direct Upload Cloudflare Pages.
+> Status: M4 implementasi lokal siap pratinjau. Audit UX AR-010 sedang dituntaskan; gerbang rilis yang belum lulus adalah evaluasi manusia AR-004 (300 sketsa berizin), QA lintas browser desktop/sentuh nyata, dan Direct Upload Cloudflare Pages.
+
+### Tindak lanjut AR-010 (Accepted, M4)
+- Fondasi Light / Dark / System, persistensi lokal, pencegahan FOUC, redraw kanvas saat tema berubah, layout mobile dengan kanvas collapsible, modal bottom-sheet, panel sticky, dan inversi ikon SVG telah diimplementasikan.
+- Penyelarasan target sentuh minimum 40 px pada header dan kontrol buka/tutup kanvas disertakan dalam audit ini.
+- Selesaikan review visual pada viewport mobile/tablet/desktop dan catat temuan. Jalankan lint, check, test, dan build setelah perapian; uji perangkat nyata tetap menjadi gerbang eksternal.
 
 ### Bukti M1
 - Shell SvelteKit 2 / Svelte 5 dengan prerender statis, Tailwind 4 dan kontrak tipe fitur.

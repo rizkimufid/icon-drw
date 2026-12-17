@@ -2,7 +2,7 @@
 
 Web app galeri ikon open-source dengan fitur **draw-to-search** (gambar bentuk ikon, lalu dapatkan saran ikon yang mirip).
 
-> Status: **M1 — fondasi aplikasi tersedia**. Kanvas, pencarian dan koleksi ikon belum diimplementasikan.
+> Status: **M4 — implementasi lokal siap pratinjau; validasi pra-rilis masih berjalan**. Lihat [status dan batasan terkini](docs/README.md).
 
 ## Untuk Agent / Kontributor
 
@@ -42,7 +42,7 @@ pnpm preview
 
 `build/` adalah output statis untuk Cloudflare Pages. `pnpm check` memeriksa aplikasi serta konfigurasi/skrip build. CI melakukan pemeriksaan yang sama, tanpa deployment otomatis.
 
-`tooling:verify` menguji SVGO → resvg, determinisme sederhana, Zod dan hash notice Lucide; **bukan** validasi seluruh dataset. Pin sumber tersedia di `scripts/icon-sources.json`. `icons:import`, `icons:index`, dan `icons:verify` belum tersedia sampai M2; tidak ada placeholder yang berpura-pura menghasilkan data.
+`tooling:verify` menguji SVGO → resvg, determinisme sederhana, Zod dan hash notice Lucide; **bukan** validasi seluruh dataset. Pin sumber tersedia di `scripts/icon-sources.json`. Saat `pnpm build` berjalan, `prebuild` menyiapkan dataset Lucide yang belum ada dan memverifikasi metadata, indeks, lisensi, serta SVG sebelum membuat situs statis.
 
 Tailwind **4** memakai plugin Vite dan token CSS di `src/app.css`; SvelteKit **2**, Vite **7**, Vitest **4**, dan TypeScript **5.9** dipilih untuk kompatibilitas konfigurasi. Upgrade major harus diuji, bukan dilakukan otomatis.
 

@@ -37,7 +37,7 @@
     {#if value}
       <button
         type="button"
-        class="absolute right-2 min-h-8 rounded-lg border border-line bg-surface-subtle px-2.5 text-xs font-medium text-ink transition hover:bg-page"
+        class="absolute right-2 min-h-10 rounded-lg border border-line bg-surface-subtle px-2.5 text-xs font-medium text-ink transition hover:bg-page"
         aria-label="Clear search text"
         onclick={onclear}
       >

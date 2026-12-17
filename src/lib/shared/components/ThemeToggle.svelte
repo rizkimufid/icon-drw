@@ -49,7 +49,7 @@
       aria-label={`${option.label} theme`}
       title={`${option.label} theme`}
       class={cn(
-        'inline-flex min-h-9 min-w-9 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition',
+        'inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition',
         isActive ? 'bg-surface text-ink shadow-xs' : 'text-muted hover:text-ink',
       )}
       onclick={() => selectTheme(option.value)}

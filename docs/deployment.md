@@ -14,14 +14,13 @@ Jalankan berurutan dan hentikan pada kegagalan pertama:
 pnpm install --frozen-lockfile
 pnpm icons:import
 pnpm icons:index
-pnpm icons:verify
 pnpm lint
 pnpm check
 pnpm test
 pnpm build
 ```
 
-- Impor mengambil sumber sesuai SHA. Hasilkan `icons.meta.json`, `icons.index.v1.json` dan `manifest.json` di `src/lib/data/`. Muat JSON sesuai kebutuhan lewat `import()` dinamis Vite; jangan `fetch` jalur `src/`. Pastikan indeks tidak masuk bundel awal.
+- `pnpm build` menjalankan `prebuild`: jika artefak ikon belum ada (misalnya pada build host dengan checkout bersih), ia mengimpor sumber sesuai SHA dan membangun indeks; setelah itu ia selalu menjalankan `icons:verify`. CI yang menyiapkan data sebelum `check` hanya perlu mengimpor dan membangun indeks terlebih dulu. Hasilkan `icons.meta.json`, `icons.index.v3.json` dan `manifest.json` di `src/lib/data/`. Muat JSON sesuai kebutuhan lewat `import()` dinamis Vite; jangan `fetch` jalur `src/`. Pastikan indeks tidak masuk bundel awal.
 - SVG di `static/icons/<set>/` disalin ke `icons/<set>/` dalam keluaran. Gunakan base path situs untuk URL publik. Prerender semua rute dengan `@sveltejs/adapter-static`.
 - Simpan keluaran statis (default `build/`) sebagai satu artefak dengan identitas commit aplikasi, SHA dataset dan versi indeks. Unggah hanya direktori keluaran ke Cloudflare Pages melalui Direct Upload dari CI ([`.github/workflows/deploy-cloudflare.yml`](../.github/workflows/deploy-cloudflare.yml)), tanpa server Node. Gunakan HTTPS dan simpan kredensial deploy hanya di secret CI (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, serta opsional repository variable `CLOUDFLARE_PAGES_PROJECT` dengan default `icon-draw-search`). Jalankan workflow dengan input `preview` terlebih dahulu sebelum mempromosikan `production`.
 
