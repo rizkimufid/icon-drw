@@ -1,0 +1,21 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+
+/_app/immutable/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/icons/*
+  Cache-Control: public, no-cache
+
+/*.html
+  Cache-Control: public, no-cache
+
+/
+  Cache-Control: public, no-cache
+
+/licenses
+  Cache-Control: public, no-cache
+
+/prototype
+  Cache-Control: public, no-cache

@@ -1,6 +1,6 @@
 # Deployment statis MVP
 
-Status: pipeline impor, indeks, dan build statis tersedia (`pnpm icons:import`, `pnpm icons:index`, `pnpm icons:verify`, `pnpm build`) beserta CI quality. Target hosting: Cloudflare Pages (AR-009); deployment dan smoke test browser M4 belum dilakukan.
+Status: pipeline impor, indeks, header cache Cloudflare (`static/_headers`), build statis, dan `pnpm build:verify` tersedia beserta CI quality. Target hosting: Cloudflare Pages (AR-009); unggah artefak `build/` dan smoke test browser di preview Cloudflare Pages menjadi langkah rilis eksternal.
 
 ## Setup dan CI
 

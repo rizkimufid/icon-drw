@@ -1,7 +1,7 @@
 # Rencana Implementasi (MVP)
 
 > Dasar: [`../icon-draw-search-prd.md`](../icon-draw-search-prd.md)  
-> Status: M3 selesai (2026-12-17). M4 (tuning akurasi/evaluasi 300 sketsa AR-004, QA lintas browser, dan deployment Cloudflare Pages) belum dijalankan.
+> Status: M4 persiapan rilis selesai secara lokal (2026-12-17). Menunggu evaluasi manusia AR-004 (300 sketsa berizin), QA lintas browser desktop/sentuh nyata, dan Direct Upload Cloudflare Pages.
 
 ### Bukti M1
 - Shell SvelteKit 2 / Svelte 5 dengan prerender statis, Tailwind 4 dan kontrak tipe fitur.
@@ -22,6 +22,18 @@
 - Pencarian & filter (`SearchBar.svelte`, `FilterBar.svelte`, `searchIcons.ts`): filter set (`lucide`) dan gaya (`outline`) diterapkan sebelum ranking bentuk maupun teks (`AR-003`), reset paginasi 40 ikon/halaman, dan tombol reset filter saat kosong.
 - Galeri & aksi ikon (`IconGrid.svelte`, `IconCard.svelte`, `IconDetailModal.svelte`, `iconActions.ts`): pratinjau `<img>` lokal, tombol terpisah Details / Copy / Save, modal dialog dengan focus trap + Escape restore focus, salin SVG tervalidasi dengan fallback Download SVG jika clipboard ditolak, serta unduh `<set>-<slug>.svg` dengan notice XML penuh.
 - Transparansi lisensi (`LicensesSection.svelte`, [`/licenses`](../src/routes/licenses/+page.svelte)): menampilkan teks MIT aplikasi serta sumber, commit SHA terpin, dan teks notice ISC + Feather MIT dari `icons.meta.json`.
+
+### Bukti M4 & Batasan Diketahui (Known Limitations)
+- **Eksperimen algoritma (`pnpm icons:experiment`)** pada 30 konsep × 10 variasi prosedural (`300` sketsa sintetis, **bukan** pengganti 300 sketsa manusia berizin AR-004):
+  - `baseline-v1` (24×24 cosine): `Hit@1 = 55.7%`, `Hit@5 = 79.3%`, `Hit@12 = 84.7%`, `Hit@20 = 88.0%`, `match p50 = 2.77 ms`.
+  - `soft-cosine`: `Hit@1 = 58.0%`, `Hit@5 = 82.3%`, `Hit@12 = 86.7%`, `Hit@20 = 89.0%`, `match p50 = 2.77 ms`.
+  - `iou`: `Hit@1 = 47.0%`, `Hit@5 = 68.0%`, `Hit@12 = 77.0%`, `Hit@20 = 83.3%`, `match p50 = 5.54 ms`.
+  - `chamfer` (`n=60`): `Hit@1 = 46.7%`, `Hit@5 = 71.7%`, `Hit@12 = 83.3%`, `Hit@20 = 88.3%`, `match p50 = 312.67 ms` (terlalu lambat untuk target P1).
+  - `hog` (sel 6×6, 9 bin, blok 2×2 L2): `Hit@1 = 66.3%`, `Hit@5 = 86.3%`, `Hit@12 = 92.7%`, `Hit@20 = 94.3%`, `match p50 = 2.03 ms` — disimpan sebagai kandidat kuat `shape-v2` setelah data manusia AR-004 tersedia; `shape-v1` tetap dipertahankan sebagai baseline aktif sesuai `docs/matching-algorithm.md`.
+- **Optimasi & verifikasi build (`pnpm build:verify`)**: 16 preload JS awal `<= 101.6 kB` per chunk (`icons.meta.json` 862.71 kB / 102.25 kB gzip dimuat dinamis setelah mount; `icons.index.v1.json` 9,749.21 kB dimuat hanya di Web Worker), `static/_headers` tersalin ke `build/_headers` dengan aturan `immutable` untuk `/_app/immutable/*` dan `no-cache` untuk HTML serta `/icons/*`, serta uji smoke `vite preview` untuk `/`, `/licenses`, `/prototype`, dan SVG bernotice lulus.
+- **Batasan diketahui (Known Limitations)**:
+  - Baseline `shape-v1` sensitif terhadap rotasi, pencerminan, dan perbedaan ketebalan garis ekstrem antara kuas tipis (1–3 px) vs stroke Lucide (`stroke-width="2"`).
+  - Evaluasi AR-004 dengan **300 sketsa manusia berizin** (180 tuning / 120 uji terkunci), QA manual di Chrome/Edge/Firefox/Safari + perangkat sentuh nyata, serta preview/deploy Cloudflare Pages belum dijalankan di lingkungan lokal ini.
 
 ## 1. Tujuan Dokumen
 Menetapkan **target** dan **strategi implementasi** MVP agar pengembangan bisa dimulai dengan scope yang jelas, terukur, dan mudah disesuaikan ketika ada requirement tambahan.

@@ -23,7 +23,9 @@
     "icons:index": "node --import tsx scripts/build-icon-index.ts",
     "icons:verify": "node --import tsx scripts/verify-icons.ts",
     "icons:benchmark": "node --import tsx scripts/benchmark-m2.ts",
-    "tooling:verify": "node --import tsx scripts/verify-tooling.ts"
+    "icons:experiment": "node --import tsx scripts/experiment-matching.ts",
+    "tooling:verify": "node --import tsx scripts/verify-tooling.ts",
+    "build:verify": "node --import tsx scripts/verify-build.ts"
   },
   "dependencies": {
     "svelte": "5.61.1",

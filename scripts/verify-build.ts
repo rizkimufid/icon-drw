@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import { readFile, stat } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const MAX_PRELOAD_CHUNK_BYTES = 200 * 1024;
+
+async function main(): Promise<void> {
+  const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  const buildDir = resolve(repoRoot, 'build');
+
+  const [indexHtml, licensesHtml, prototypeHtml, headers] = await Promise.all([
+    readFile(resolve(buildDir, 'index.html'), 'utf8'),
+    readFile(resolve(buildDir, 'licenses.html'), 'utf8'),
+    readFile(resolve(buildDir, 'prototype.html'), 'utf8'),
+    readFile(resolve(buildDir, '_headers'), 'utf8'),
+  ]);
+
+  assert.ok(indexHtml.includes('id="licenses"'), 'build/index.html must include #licenses anchor');
+  assert.ok(licensesHtml.includes('Licenses'), 'build/licenses.html must render Licenses heading');
+  assert.ok(prototypeHtml.includes('Sketch an icon'), 'build/prototype.html must render prototype');
+  assert.ok(
+    !indexHtml.includes('shape-bitmap-cosine-v1'),
+    'Initial HTML must not embed the shape index',
+  );
+
+  assert.ok(
+    headers.includes('/_app/immutable/*'),
+    'Missing immutable cache rule in build/_headers',
+  );
+  assert.ok(headers.includes('/icons/*'), 'Missing /icons/* cache rule in build/_headers');
+  assert.ok(headers.includes('Cache-Control: public, no-cache'), 'Missing no-cache rule');
+
+  const preloadMatches = [...indexHtml.matchAll(/href="([^"]+\.js)"/g)];
+  assert.ok(preloadMatches.length > 0, 'Expected modulepreload JS chunks in build/index.html');
+
+  for (const match of preloadMatches) {
+    const href = match[1];
+    if (!href) continue;
+    const relativePath = href.replace(/^\.\//, '');
+    const info = await stat(resolve(buildDir, relativePath));
+    assert.ok(
+      info.size <= MAX_PRELOAD_CHUNK_BYTES,
+      `Initial preload chunk ${relativePath} (${info.size} bytes) exceeds ${MAX_PRELOAD_CHUNK_BYTES} bytes`,
+    );
+  }
+
+  const [houseSvg, searchSvg] = await Promise.all([
+    readFile(resolve(buildDir, 'icons/lucide/house.svg'), 'utf8'),
+    readFile(resolve(buildDir, 'icons/lucide/search.svg'), 'utf8'),
+  ]);
+  assert.ok(houseSvg.includes('ISC License'), 'house.svg must retain ISC notice');
+  assert.ok(
+    searchSvg.includes('ISC License') && searchSvg.includes('The MIT License (MIT)'),
+    'search.svg must retain both ISC and Feather MIT notices',
+  );
+
+  console.info(
+    `Verified static build artifacts (${preloadMatches.length} initial JS preloads <= ${MAX_PRELOAD_CHUNK_BYTES} B, _headers, routes, and SVG notices).`,
+  );
+}
+
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exitCode = 1;
+});
