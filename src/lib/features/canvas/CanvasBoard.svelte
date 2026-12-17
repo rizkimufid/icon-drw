@@ -12,7 +12,7 @@
   let brush = $state(3);
   let canUndo = $state(false);
   let hasDrawing = $state(false);
-  let pointer: number | null = null;
+  let pointer = $state<number | null>(null);
   let segments: StrokePoint[][] = [];
   let width = 3;
   let outside = false;
@@ -114,30 +114,52 @@
 </script>
 
 <div class="space-y-4">
-  <canvas
-    bind:this={canvas}
-    width="320"
-    height="320"
-    class="aspect-square w-full max-w-80 touch-none rounded-panel border border-line bg-white"
-    aria-label="Drawing canvas. Use mouse or touch, or search by text instead."
-    onpointerdown={start}
-    onpointermove={move}
-    onpointerup={(event) => finish(event)}
-    onpointercancel={(event) => finish(event, true)}
-    onlostpointercapture={(event) => finish(event, true)}
-  ></canvas>
-  <label class="block" for="brush">Brush size: {brush} px</label>
-  <input id="brush" type="range" min="1" max="12" step="1" bind:value={brush} />
+  <div class="relative aspect-square w-full max-w-80">
+    <canvas
+      bind:this={canvas}
+      width="320"
+      height="320"
+      class="aspect-square w-full touch-none rounded-panel border border-line bg-white shadow-panel"
+      aria-label="Drawing canvas. Use mouse or touch, or search by text instead."
+      onpointerdown={start}
+      onpointermove={move}
+      onpointerup={(event) => finish(event)}
+      onpointercancel={(event) => finish(event, true)}
+      onlostpointercapture={(event) => finish(event, true)}
+    ></canvas>
+    {#if !hasDrawing && pointer === null}
+      <p
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-muted"
+      >
+        Draw an icon to search
+      </p>
+    {/if}
+  </div>
+  <div class="space-y-1">
+    <label class="block text-sm font-medium" for="brush">Brush size: {brush} px</label>
+    <input
+      id="brush"
+      type="range"
+      min="1"
+      max="12"
+      step="1"
+      class="w-full max-w-80 accent-accent"
+      bind:value={brush}
+    />
+  </div>
   <div class="flex gap-3">
     <button
-      class="rounded border border-line px-4 py-2 disabled:opacity-50"
+      type="button"
+      class="rounded border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition hover:bg-page disabled:cursor-not-allowed disabled:opacity-50"
       disabled={!canUndo}
       onclick={() => action('undo')}
     >
       Undo
     </button>
     <button
-      class="rounded border border-line px-4 py-2 disabled:opacity-50"
+      type="button"
+      class="rounded border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition hover:bg-page disabled:cursor-not-allowed disabled:opacity-50"
       disabled={!hasDrawing}
       onclick={() => action('clear')}
     >

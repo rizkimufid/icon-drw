@@ -1,7 +1,7 @@
 # Rencana Implementasi (MVP)
 
 > Dasar: [`../icon-draw-search-prd.md`](../icon-draw-search-prd.md)  
-> Status: M2 selesai (2026-12-17). M3–M4 belum diimplementasikan.
+> Status: M3 selesai (2026-12-17). M4 (tuning akurasi/evaluasi 300 sketsa AR-004, QA lintas browser, dan deployment Cloudflare Pages) belum dijalankan.
 
 ### Bukti M1
 - Shell SvelteKit 2 / Svelte 5 dengan prerender statis, Tailwind 4 dan kontrak tipe fitur.
@@ -14,7 +14,14 @@
 - Validasi keamanan SVG ketat (`scripts/lib/svg/validateSvg.ts`) tanpa DTD/entitas eksternal, menolak `<script>`, `<foreignObject>`, `on*`, `style`, `href`/`xlink:href`, dan `url()`.
 - Prototipe M2 di `/prototype` terhubung dengan `CanvasBoard`, Web Worker (`matching.worker.ts`), `ShapeBitmapMatcher`, dan filter teks `searchIcons`.
 - Benchmark M2 (`pnpm icons:benchmark`): **Hit@12 = 6/10** pada 10 sketsa konsep acuan (keterbatasan: sketsa stroke sintetis tipis 3 px vs tebal garis Lucide; `search`, `settings`, `menu` meleset dan `heart` di peringkat 13), latensi warm `n=100` dengan debounce 150 ms: **p50 = 152,75 ms**, **p95 = 152,90 ms** (match-only `p50 = 2,63 ms`, `p95 = 2,77 ms`), serta uji skalabilitas sintetis `5.000` (`p50 = 5,85 ms`) dan `10.000` (`p50 = 11,85 ms`).
-- Validasi browser nyata, UI penuh M3, evaluasi 300 sketsa AR-004, dan deployment Cloudflare Pages tetap menjadi target M3–M4.
+- Validasi browser nyata, evaluasi 300 sketsa AR-004, dan deployment Cloudflare Pages tetap menjadi target M4.
+
+### Bukti M3
+- Halaman utama MVP ([`/`](../src/routes/+page.svelte)): layout 2 panel responsif (kanvas kiri, pencarian/filter/galeri kanan) dengan seluruh UI berbahasa Inggris (`AR-007`).
+- Kanvas & kontrol (`CanvasBoard.svelte`): stroke mouse/touch dasar dengan pointer capture, kuas 1–12 px (awal 3 px), clear dan undo hingga 30 aksi termasuk clear (`AR-005`), serta fallback non-blocking saat Canvas 2D gagal.
+- Pencarian & filter (`SearchBar.svelte`, `FilterBar.svelte`, `searchIcons.ts`): filter set (`lucide`) dan gaya (`outline`) diterapkan sebelum ranking bentuk maupun teks (`AR-003`), reset paginasi 40 ikon/halaman, dan tombol reset filter saat kosong.
+- Galeri & aksi ikon (`IconGrid.svelte`, `IconCard.svelte`, `IconDetailModal.svelte`, `iconActions.ts`): pratinjau `<img>` lokal, tombol terpisah Details / Copy / Save, modal dialog dengan focus trap + Escape restore focus, salin SVG tervalidasi dengan fallback Download SVG jika clipboard ditolak, serta unduh `<set>-<slug>.svg` dengan notice XML penuh.
+- Transparansi lisensi (`LicensesSection.svelte`, [`/licenses`](../src/routes/licenses/+page.svelte)): menampilkan teks MIT aplikasi serta sumber, commit SHA terpin, dan teks notice ISC + Feather MIT dari `icons.meta.json`.
 
 ## 1. Tujuan Dokumen
 Menetapkan **target** dan **strategi implementasi** MVP agar pengembangan bisa dimulai dengan scope yang jelas, terukur, dan mudah disesuaikan ketika ada requirement tambahan.

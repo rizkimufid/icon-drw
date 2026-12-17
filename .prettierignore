@@ -10,4 +10,4 @@ static/icons/
 
 # Preserve editorial Markdown and upstream notices.
 **/*.md
-licenses/
+/licenses/
