@@ -17,10 +17,22 @@ async function main(): Promise<void> {
     readFile(resolve(buildDir, 'prototype/index.html'), 'utf8'),
   ]);
 
-  assert.ok(indexHtml.includes('id="licenses"'), 'build/index.html must include #licenses anchor');
-  assert.ok(licensesHtml.includes('Licenses'), 'build/licenses/index.html must render Licenses heading');
-  assert.ok(prototypeHtml.includes('Sketch an icon'), 'build/prototype/index.html must render prototype');
-  assert.ok(!indexHtml.includes(SHAPE_ALGORITHM), 'Initial HTML must not embed the shape index');
+  assert.ok(
+    indexHtml.includes('id="licenses"'),
+    'build/index.html must include #licenses anchor',
+  );
+  assert.ok(
+    licensesHtml.includes('Licenses'),
+    'build/licenses/index.html must render Licenses heading',
+  );
+  assert.ok(
+    prototypeHtml.includes('Sketch an icon'),
+    'build/prototype/index.html must render prototype',
+  );
+  assert.ok(
+    !indexHtml.includes(SHAPE_ALGORITHM),
+    'Initial HTML must not embed the shape index',
+  );
 
   const basePath = process.env.BASE_PATH ?? '';
   if (basePath) {
@@ -44,7 +56,7 @@ async function main(): Promise<void> {
     const info = await stat(resolve(buildDir, relativePath));
     assert.ok(
       info.size <= MAX_PRELOAD_CHUNK_BYTES,
-      `Initial preload chunk ${relativePath} (${info.size} bytes) exceeds ${MAX_PRELOAD_CHUNK_BYTES} bytes`,
+      `Initial chunk ${relativePath} (${info.size} B) exceeds ${MAX_PRELOAD_CHUNK_BYTES} B`,
     );
   }
 
@@ -58,9 +70,11 @@ async function main(): Promise<void> {
     'search.svg must retain both ISC and Feather MIT notices',
   );
 
-  console.info(
-    `Verified static build artifacts (${preloadMatches.length} initial JS preloads <= ${MAX_PRELOAD_CHUNK_BYTES} B, routes, and SVG notices).`,
-  );
+  console.info('Verified static build artifacts.', {
+    initialPreloadCount: preloadMatches.length,
+    maxPreloadChunkBytes: MAX_PRELOAD_CHUNK_BYTES,
+    verified: ['routes', 'SVG notices'],
+  });
 }
 
 main().catch((error: unknown) => {
